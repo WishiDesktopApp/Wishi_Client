@@ -29,13 +29,11 @@ public class MyWishListController {
     @FXML
     private FlowPane wishItemsFlowPane;
     
+   
+    
+    
     
 
-    private void switchToSecondary() throws IOException {
-        App.setRoot("");
-    }
-    
-    
     public void showWishes(List<WishCardData> wishes) {
         wishItemsFlowPane.getChildren().clear();
         try {
@@ -64,6 +62,8 @@ public class MyWishListController {
 
     @FXML
     private void handleAddFromCatalog(ActionEvent event) {
+        MainController.openProductCatalog();
+        
     }
 
 }

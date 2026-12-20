@@ -59,10 +59,13 @@ public class MainController implements Initializable {
     private StackPane contentPane;
 
     private List<Button> navButtons;
+    
+    private static MainController instance;
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-
+        
+        instance = this;
         navButtons = List.of(
                 navMyWishListButton,
                 navProductCatalogButton,
@@ -76,7 +79,7 @@ public class MainController implements Initializable {
     }
 
     // Load page inside contentPane
-    private void showPage(String page, Button activeButton) {
+    public void showPage(String page, Button activeButton) {
 
         try {
             FXMLLoader loader = new FXMLLoader(
@@ -113,12 +116,19 @@ public class MainController implements Initializable {
     }
 
     @FXML
-    private void handleShowProductCatalog() {
+    public  void handleShowProductCatalog() {
+        showPage("product_category", navProductCatalogButton);
     }
 
     @FXML
     private void handleShowFriends() {
         showPage("friends_and_requests", navFriendsButton);
+    }
+    
+    public static void openProductCatalog() { // this for add product in my wish list screen
+        if (instance != null) {
+            instance.showPage("product_category", instance.navProductCatalogButton);
+        }
     }
 
     @FXML

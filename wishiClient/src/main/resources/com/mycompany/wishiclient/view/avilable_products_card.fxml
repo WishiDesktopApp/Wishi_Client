@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Layout of ONE product card. All values come from the DB later. -->
+<VBox fx:id="productCardRoot" prefWidth="240.0" spacing="8.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.wishiclient.controller.AvilableProductCardController">
+    <padding>
+        <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
+    </padding>
+
+    <!-- Category + price -->
+    <HBox alignment="CENTER_LEFT" spacing="8.0">
+        <Label fx:id="categoryLabel" />
+        <Region HBox.hgrow="ALWAYS" />
+        <Label fx:id="priceLabel" />
+    </HBox>
+
+    <!-- Product image -->
+    <ImageView fx:id="productImageView" fitHeight="110.0" fitWidth="216.0" pickOnBounds="true" preserveRatio="true" />
+
+    <Label fx:id="productNameLabel" wrapText="true" />
+    <Label fx:id="productDescriptionLabel" wrapText="true" VBox.vgrow="ALWAYS" />
+
+    <!-- Shown when the product is NOT in the user's wish list yet -->
+    <Button fx:id="addToWishListButton" maxWidth="Infinity" onAction="#handleAddToWishList" text="+ Add to My Wish List" />
+
+    <!-- Shown instead of the button above when the product is already in the wish list (hidden by default) -->
+    <Button fx:id="addedToWishListButton" disable="true" managed="false" maxWidth="Infinity" text="✓ Added to Wish List" visible="false" />
+</VBox>

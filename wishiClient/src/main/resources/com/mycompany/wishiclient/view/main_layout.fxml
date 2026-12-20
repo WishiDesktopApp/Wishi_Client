@@ -11,13 +11,7 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane fx:id="mainBorderPane"
-            prefHeight="760.0"
-            prefWidth="1240.0"
-            styleClass="app-root"
-            xmlns="http://javafx.com/javafx/21"
-            xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.mycompany.wishiclient.controller.MainController">
+<BorderPane fx:id="mainBorderPane" prefHeight="760.0" prefWidth="1240.0" styleClass="app-root" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.wishiclient.controller.MainController">
 
     <!-- ==================== LEFT PERSISTENT SIDEBAR ==================== -->
     <left>
@@ -37,68 +31,28 @@
 
             <!-- Navigation buttons -->
             <VBox spacing="6.0">
-                <Button fx:id="navMyWishListButton"
-                        alignment="CENTER_LEFT"
-                        maxWidth="1.7976931348623157E308"
-                        onAction="#handleShowMyWishList"
-                        styleClass="nav-button"
-                        text="My Wish List" />
+                <Button fx:id="navMyWishListButton" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" onAction="#handleShowMyWishList" styleClass="nav-button" text="My Wish List" />
 
-                <Button fx:id="navProductCatalogButton"
-                        alignment="CENTER_LEFT"
-                        maxWidth="1.7976931348623157E308"
-                        onAction="#handleShowProductCatalog"
-                        styleClass="nav-button"
-                        text="Product Catalog" />
+                <Button fx:id="navProductCatalogButton" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" onAction="#handleShowProductCatalog" styleClass="nav-button" text="Product Category" />
 
                 <!-- Friends & Requests + request counter badge -->
                 <StackPane>
-                    <Button fx:id="navFriendsButton"
-                            alignment="CENTER_LEFT"
-                            maxWidth="1.7976931348623157E308"
-                            onAction="#handleShowFriends"
-                            styleClass="nav-button"
-                            text="Friends &amp; Requests" />
-                    <Label fx:id="friendRequestsBadgeLabel"
-                           managed="false"
-                           mouseTransparent="true"
-                           styleClass="badge-yellow"
-                           visible="false"
-                           StackPane.alignment="CENTER_RIGHT">
+                    <Button fx:id="navFriendsButton" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" onAction="#handleShowFriends" styleClass="nav-button" text="Friends &amp; Requests" />
+                    <Label fx:id="friendRequestsBadgeLabel" managed="false" mouseTransparent="true" styleClass="badge-yellow" visible="false" StackPane.alignment="CENTER_RIGHT">
                         <StackPane.margin>
                             <Insets right="10.0" />
                         </StackPane.margin>
                     </Label>
                 </StackPane>
 
-                <Button fx:id="navFriendsWishListsButton"
-                        alignment="CENTER_LEFT"
-                        maxWidth="1.7976931348623157E308"
-                        onAction="#handleShowFriendsWishLists"
-                        styleClass="nav-button"
-                        text="Friends' Wish Lists" />
+                <Button fx:id="navFriendsWishListsButton" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" onAction="#handleShowFriendsWishLists" styleClass="nav-button" text="Friends' Wish Lists" />
 
-                <Button fx:id="navChatsButton"
-                        alignment="CENTER_LEFT"
-                        maxWidth="1.7976931348623157E308"
-                        onAction="#handleShowChats"
-                        styleClass="nav-button"
-                        text="Chats &amp; Secret Groups" />
+                <Button fx:id="navChatsButton" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" onAction="#handleShowChats" styleClass="nav-button" text="Chats &amp; Secret Groups" />
 
                 <!-- Notifications + counter badge -->
                 <StackPane>
-                    <Button fx:id="navNotificationsButton"
-                            alignment="CENTER_LEFT"
-                            maxWidth="1.7976931348623157E308"
-                            onAction="#handleShowNotifications"
-                            styleClass="nav-button"
-                            text="Notifications" />
-                    <Label fx:id="notificationsBadgeLabel"
-                           managed="false"
-                           mouseTransparent="true"
-                           styleClass="badge-yellow"
-                           visible="false"
-                           StackPane.alignment="CENTER_RIGHT">
+                    <Button fx:id="navNotificationsButton" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" onAction="#handleShowNotifications" styleClass="nav-button" text="Notifications" />
+                    <Label fx:id="notificationsBadgeLabel" managed="false" mouseTransparent="true" styleClass="badge-yellow" visible="false" StackPane.alignment="CENTER_RIGHT">
                         <StackPane.margin>
                             <Insets right="10.0" />
                         </StackPane.margin>
@@ -120,17 +74,9 @@
                 </VBox>
             </HBox>
 
-            <Button fx:id="navMyProfileButton"
-                    maxWidth="1.7976931348623157E308"
-                    onAction="#handleShowMyProfile"
-                    styleClass="btn-outline"
-                    text="My Profile" />
+            <Button fx:id="navMyProfileButton" maxWidth="1.7976931348623157E308" onAction="#handleShowMyProfile" styleClass="btn-outline" text="My Profile" />
 
-            <Button fx:id="signOutButton"
-                    maxWidth="1.7976931348623157E308"
-                    onAction="#handleSignOut"
-                    styleClass="btn-outline"
-                    text="Sign Out" />
+            <Button fx:id="signOutButton" maxWidth="1.7976931348623157E308" onAction="#handleSignOut" styleClass="btn-outline" text="Sign Out" />
         </VBox>
     </left>
 

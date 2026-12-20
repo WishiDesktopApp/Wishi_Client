@@ -8,12 +8,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<ScrollPane fitToWidth="true"
-            hbarPolicy="NEVER"
-            styleClass="content-scroll"
-            xmlns="http://javafx.com/javafx/21"
-            xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.mycompany.wishiclient.controller.MyWishListController">
+<ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="content-scroll" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.wishiclient.controller.MyWishListController">
     <content>
         <VBox spacing="16.0">
             <padding>
@@ -32,7 +27,7 @@
 
                 <HBox spacing="10.0">
                     <Button fx:id="editListButton" onAction="#handleEditList" styleClass="btn-outline" text="Edit list" />
-                    <Button fx:id="addFromCatalogButton" onAction="#handleAddFromCatalog" styleClass="btn-primary" text="Add from catalog" />
+                    <Button fx:id="addFromCatalogButton" onAction="#handleAddFromCatalog" styleClass="btn-primary" text="Add from category" />
                 </HBox>
             </VBox>
 

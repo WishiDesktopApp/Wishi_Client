@@ -80,4 +80,14 @@ public class ItemCardController {
         node.setVisible(shown);
         node.setManaged(shown);
     }
+    
+    @FXML
+    private void handleRemoveItem() {
+        // TODO
+    }
+
+    @FXML
+    private void handleWatchReveal() {
+        // TODO
+    }
 }
