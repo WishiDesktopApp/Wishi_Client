@@ -17,32 +17,6 @@ public class MyWishListController {
     private static final String CARD_FXML = "/com/mycompany/wishiclient/view/wish-item-card.fxml";
 
     @FXML
-    private Button navMyWishListButton;
-    @FXML
-    private Button navProductCatalogButton;
-    @FXML
-    private Button navFriendsButton;
-    @FXML
-    private Label friendRequestsBadgeLabel;
-    @FXML
-    private Button navFriendsWishListsButton;
-    @FXML
-    private Button navChatsButton;
-    @FXML
-    private Button navNotificationsButton;
-    @FXML
-    private Label notificationsBadgeLabel;
-    @FXML
-    private Button navMyProfileButton;
-    @FXML
-    private Label userInitialsLabel;
-    @FXML
-    private Label userNameLabel;
-    @FXML
-    private Label userEmailLabel;
-    @FXML
-    private Button signOutButton;
-    @FXML
     private Label wishListTitleLabel;
     @FXML
     private Label wishListDescriptionLabel;
@@ -61,10 +35,6 @@ public class MyWishListController {
         App.setRoot("");
     }
     
-    @FXML
-    private void initialize() {
-        // TODO
-    }
     
     public void showWishes(List<WishCardData> wishes) {
         wishItemsFlowPane.getChildren().clear();
@@ -89,34 +59,11 @@ public class MyWishListController {
     }
 
     @FXML
-    private void handleShowMyWishList(ActionEvent event) {
+    private void handleEditList(ActionEvent event) {
     }
 
     @FXML
-    private void handleShowProductCatalog(ActionEvent event) {
+    private void handleAddFromCatalog(ActionEvent event) {
     }
 
-    @FXML
-    private void handleShowFriends(ActionEvent event) {
-    }
-
-    @FXML
-    private void handleShowFriendsWishLists(ActionEvent event) {
-    }
-
-    @FXML
-    private void handleShowChats(ActionEvent event) {
-    }
-
-    @FXML
-    private void handleShowNotifications(ActionEvent event) {
-    }
-
-    @FXML
-    private void handleShowMyProfile(ActionEvent event) {
-    }
-
-    @FXML
-    private void handleSignOut(ActionEvent event) {
-    }
 }

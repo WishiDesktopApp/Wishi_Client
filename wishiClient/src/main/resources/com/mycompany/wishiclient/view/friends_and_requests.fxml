@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox prefHeight="720.0" prefWidth="1000.0" spacing="20.0" styleClass="root-pane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.wishiclient.controller.FriendsController">
+
+    <padding>
+        <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
+    </padding>
+
+    <!-- Header Card with Title & Segmented Tabs -->
+    <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="header-card">
+        <padding>
+            <Insets bottom="18.0" left="22.0" right="22.0" top="18.0" />
+        </padding>
+
+        <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+            <Label styleClass="badge-teal" text="SCR-05 • Social Graph &amp; Friendships (BR-01)" />
+            <Label styleClass="page-title" text="Friends &amp; Connection Requests" />
+        </VBox>
+
+        <Region HBox.hgrow="ALWAYS" />
+
+        <!-- Segmented Tab Bar: Accepted | Incoming | Find Users -->
+        <HBox alignment="CENTER" spacing="4.0" styleClass="tab-bar-container">
+            <padding>
+                <Insets bottom="4.0" left="4.0" right="4.0" top="4.0" />
+            </padding>
+            <Button fx:id="acceptedTabButton" onAction="#handleShowAcceptedTab" styleClass="tab-button-active" text="Accepted (2)" />
+            <Button fx:id="incomingTabButton" onAction="#handleShowIncomingTab" styleClass="tab-button" text="Incoming (1)" />
+            <Button fx:id="findUsersTabButton" onAction="#handleShowFindUsersTab" styleClass="tab-button" text="Find Users" />
+        </HBox>
+    </HBox>
+
+    <!-- Scrollable Content Area switching between the 3 tabs -->
+    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="content-scroll" VBox.vgrow="ALWAYS">
+        <content>
+            <StackPane alignment="TOP_LEFT">
+
+                <!-- ==================== TAB 1: ACCEPTED FRIENDS ==================== -->
+                <FlowPane fx:id="acceptedFriendsPane" hgap="16.0" managed="true" vgap="16.0" visible="true">
+
+                    <!-- Sample Accepted Friend Card 1 -->
+                    <HBox alignment="CENTER_LEFT" prefWidth="440.0" spacing="14.0" styleClass="card">
+                        <padding>
+                            <Insets bottom="16.0" left="18.0" right="18.0" top="16.0" />
+                        </padding>
+                        <Label alignment="CENTER" minHeight="44.0" minWidth="44.0" styleClass="avatar-teal" text="OT" />
+                        <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+                            <Label styleClass="friend-name" text="Omar Tarek" />
+                            <Label styleClass="friend-email" text="omar@iti.gov.eg" />
+                        </VBox>
+                        <HBox alignment="CENTER_RIGHT" spacing="8.0">
+                            <Button onAction="#handleOpenWishList" styleClass="btn-primary" text="Wish List" />
+                            <Button onAction="#handleOpenChat" styleClass="btn-outline" text="Chat" />
+                        </HBox>
+                    </HBox>
+
+                    <!-- Sample Accepted Friend Card 2 -->
+                    <HBox alignment="CENTER_LEFT" prefWidth="440.0" spacing="14.0" styleClass="card">
+                        <padding>
+                            <Insets bottom="16.0" left="18.0" right="18.0" top="16.0" />
+                        </padding>
+                        <Label alignment="CENTER" minHeight="44.0" minWidth="44.0" styleClass="avatar-teal" text="SH" />
+                        <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+                            <Label styleClass="friend-name" text="Salma Hassan" />
+                            <Label styleClass="friend-email" text="salma@iti.gov.eg" />
+                        </VBox>
+                        <HBox alignment="CENTER_RIGHT" spacing="8.0">
+                            <Button onAction="#handleOpenWishList" styleClass="btn-primary" text="Wish List" />
+                            <Button onAction="#handleOpenChat" styleClass="btn-outline" text="Chat" />
+                        </HBox>
+                    </HBox>
+                </FlowPane>
+
+                <!-- ==================== TAB 2: INCOMING REQUESTS ==================== -->
+                <VBox fx:id="incomingRequestsPane" managed="false" spacing="12.0" visible="false">
+
+                    <!-- Sample Incoming Request Card -->
+                    <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="card-highlight-yellow">
+                        <padding>
+                            <Insets bottom="16.0" left="20.0" right="20.0" top="16.0" />
+                        </padding>
+                        <Label alignment="CENTER" minHeight="44.0" minWidth="44.0" styleClass="avatar-yellow" text="KA" />
+                        <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+                            <Label styleClass="friend-name" text="Karim Adel" />
+                            <Label styleClass="friend-email" text="karim@iti.gov.eg • Wants to connect" />
+                        </VBox>
+                        <HBox alignment="CENTER_RIGHT" spacing="8.0">
+                            <Button onAction="#handleAcceptRequest" styleClass="btn-primary" text="Accept" />
+                            <Button onAction="#handleDeclineRequest" styleClass="btn-outline" text="Decline" />
+                        </HBox>
+                    </HBox>
+                </VBox>
+
+                <!-- ==================== TAB 3: FIND USERS ==================== -->
+                <VBox fx:id="findUsersPane" managed="false" spacing="16.0" styleClass="card" visible="false">
+                    <padding>
+                        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+                    </padding>
+
+                    <!-- Search Input -->
+                    <TextField fx:id="searchUsersField" maxWidth="420.0" onKeyReleased="#handleSearchUsers" promptText="Search registered users by name or email..." styleClass="search-field" />
+
+                    <!-- Users Results List -->
+                    <VBox fx:id="discoverUsersListBox" spacing="10.0">
+
+                        <!-- Row 1: Already Accepted -->
+                        <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="user-row">
+                            <padding>
+                                <Insets bottom="12.0" left="14.0" right="14.0" top="12.0" />
+                            </padding>
+                            <Label alignment="CENTER" minHeight="38.0" minWidth="38.0" styleClass="avatar-yellow" text="OT" />
+                            <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+                                <Label styleClass="friend-name" text="Omar Tarek" />
+                                <Label styleClass="friend-email" text="omar@iti.gov.eg" />
+                            </VBox>
+                            <Label styleClass="status-accepted-text" text="Accepted Friend" />
+                        </HBox>
+
+                        <!-- Row 2: Already Accepted -->
+                        <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="user-row">
+                            <padding>
+                                <Insets bottom="12.0" left="14.0" right="14.0" top="12.0" />
+                            </padding>
+                            <Label alignment="CENTER" minHeight="38.0" minWidth="38.0" styleClass="avatar-yellow" text="SH" />
+                            <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+                                <Label styleClass="friend-name" text="Salma Hassan" />
+                                <Label styleClass="friend-email" text="salma@iti.gov.eg" />
+                            </VBox>
+                            <Label styleClass="status-accepted-text" text="Accepted Friend" />
+                        </HBox>
+
+                        <!-- Row 3: Add Friend -->
+                        <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="user-row">
+                            <padding>
+                                <Insets bottom="12.0" left="14.0" right="14.0" top="12.0" />
+                            </padding>
+                            <Label alignment="CENTER" minHeight="38.0" minWidth="38.0" styleClass="avatar-yellow" text="KA" />
+                            <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+                                <Label styleClass="friend-name" text="Karim Adel" />
+                                <Label styleClass="friend-email" text="karim@iti.gov.eg" />
+                            </VBox>
+                            <Button onAction="#handleAddFriend" styleClass="btn-primary" text="+ Add Friend" />
+                        </HBox>
+
+                        <!-- Row 4: Add Friend -->
+                        <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="user-row">
+                            <padding>
+                                <Insets bottom="12.0" left="14.0" right="14.0" top="12.0" />
+                            </padding>
+                            <Label alignment="CENTER" minHeight="38.0" minWidth="38.0" styleClass="avatar-yellow" text="MY" />
+                            <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+                                <Label styleClass="friend-name" text="Mariam Youssef" />
+                                <Label styleClass="friend-email" text="mariam@iti.gov.eg" />
+                            </VBox>
+                            <Button onAction="#handleAddFriend" styleClass="btn-primary" text="+ Add Friend" />
+                        </HBox>
+
+                    </VBox>
+                </VBox>
+
+            </StackPane>
+        </content>
+    </ScrollPane>
+
+</VBox>
