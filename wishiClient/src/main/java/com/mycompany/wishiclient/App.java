@@ -17,7 +17,7 @@ public class App extends Application {
 
     @Override
     public void start(Stage stage) throws IOException {
-        scene = new Scene(loadFXML("my_wish_list"), 640, 480);
+        scene = new Scene(loadFXML("main_layout"), 640, 480);
         stage.setScene(scene);
         stage.show();
     }
@@ -27,14 +27,14 @@ public class App extends Application {
     }
 
     private static Parent loadFXML(String fxml) throws IOException {
-    String path = "/com/mycompany/wishiclient/view/" + fxml + ".fxml";
-    var url = App.class.getResource(path);
-    if (url == null) {
-        throw new IllegalArgumentException("FXML resource not found on classpath: " + path);
+        String path = "/com/mycompany/wishiclient/view/" + fxml + ".fxml";
+        var url = App.class.getResource(path);
+        if (url == null) {
+            throw new IllegalArgumentException("FXML resource not found on classpath: " + path);
+        }
+        FXMLLoader fxmlLoader = new FXMLLoader(url);
+        return fxmlLoader.load();
     }
-    FXMLLoader fxmlLoader = new FXMLLoader(url);
-    return fxmlLoader.load();
-}
 
     public static void main(String[] args) {
         launch();
