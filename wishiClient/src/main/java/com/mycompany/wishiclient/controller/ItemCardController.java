@@ -1,0 +1,83 @@
+package com.mycompany.wishiclient.controller;
+
+import com.mycompany.wishiclient.App;
+import com.mycompany.wishiclient.model.WishCardData;
+import java.io.IOException;
+import javafx.fxml.FXML;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+
+public class ItemCardController {
+
+    @FXML
+    private VBox wishCardRoot;
+    @FXML
+    private ImageView wishImageView;
+    @FXML
+    private Label categoryLabel;
+    @FXML
+    private Label giftRevealedLabel;
+    @FXML
+    private Label itemNameLabel;
+    @FXML
+    private Label itemPriceLabel;
+    @FXML
+    private Label wishStatusLabel;
+    @FXML
+    private Label itemDescriptionLabel;
+    @FXML
+    private HBox openWishFooterBox;
+    @FXML
+    private Button removeItemButton;
+    @FXML
+    private HBox revealedWishFooterBox;
+    @FXML
+    private Label giftedByLabel;
+    @FXML
+    private Button watchRevealButton;
+    
+
+    private void switchToPrimary() throws IOException {
+        App.setRoot("");
+    }
+    
+    public void setData(WishCardData wish) {
+        categoryLabel.setText(wish.getCategoryName());
+        itemNameLabel.setText(wish.getItemName());
+        itemPriceLabel.setText(wish.getPrice() + " EGP");
+        wishStatusLabel.setText(wish.getStatus());
+        itemDescriptionLabel.setText(wish.getDescription());
+        showImage(wish.getImageUrl());
+
+        boolean revealed = wish.isRevealed();
+        setShown(giftRevealedLabel, revealed);
+        setShown(revealedWishFooterBox, revealed);
+        setShown(openWishFooterBox, !revealed);
+        if (revealed) {
+            giftedByLabel.setText("Gifted by " + wish.getGiftedBy());
+        }
+    }
+
+    private void showImage(String url) {
+        wishImageView.setImage(null);
+        if (url != null && !url.isBlank()) {
+            try {
+                wishImageView.setImage(new Image(url, true));
+            } catch (IllegalArgumentException ex) {
+                // invalid image url: the card is shown without an image
+            }
+        }
+    }
+
+    // visible + managed together, so a hidden node takes no space
+    private void setShown(Node node, boolean shown) {
+        node.setVisible(shown);
+        node.setManaged(shown);
+    }
+}
