@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Text?>
+<?import javafx.scene.text.TextFlow?>
+
+<BorderPane prefHeight="680.0" prefWidth="1050.0" styleClass="auth-root" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.wishiclient.controller.RegisterController">
+
+    <stylesheets>
+        <URL value="@../css/login.css" />
+        <URL value="@../css/register.css" />
+    </stylesheets>
+
+    <!-- Top Bar -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="top-bar">
+            <padding>
+                <Insets bottom="10.0" left="20.0" right="20.0" top="10.0" />
+            </padding>
+            <Label styleClass="top-bar-title" text="Wishi Desktop" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Label fx:id="connectionStatusLabel" styleClass="server-pill" text="Server: 192.168.1.10:5005" />
+            <Button fx:id="settingsButton" onAction="#handleServerSettings" styleClass="settings-icon-button" text="⚙" />
+        </HBox>
+    </top>
+
+    <!-- Main Split Layout -->
+    <center>
+        <HBox>
+
+            <!-- Left Hero Panel -->
+            <VBox prefWidth="440.0" spacing="22.0" styleClass="hero-panel" HBox.hgrow="SOMETIMES">
+                <padding>
+                    <Insets bottom="40.0" left="42.0" right="42.0" top="46.0" />
+                </padding>
+
+                <VBox alignment="CENTER_LEFT" spacing="6.0">
+                    <ImageView fitHeight="120.0" fitWidth="180.0" pickOnBounds="true" preserveRatio="true">
+                        <image>
+                            <Image url="@../image/logo.png" />
+                        </image>
+                    </ImageView>
+                    <Label styleClass="hero-brand-subtitle" text="Collaborative gifting" />
+                </VBox>
+
+                <TextFlow lineSpacing="4.0">
+                    <children>
+                        <Text styleClass="hero-headline-dark" text="Make wishes come true " />
+                        <Text styleClass="hero-headline-accent" text="together" />
+                        <Text styleClass="hero-headline-dark" text=" — without spoiling the surprise." />
+                    </children>
+                </TextFlow>
+
+                <Label styleClass="hero-description" text="Curate your personal wish list, chip in secretly on friends' gifts, coordinate in hidden group chats, and celebrate with video reveals." wrapText="true" />
+
+                <VBox spacing="12.0">
+                    <HBox alignment="TOP_LEFT" spacing="12.0" styleClass="feature-card, feature-card-teal">
+                        <padding>
+                            <Insets bottom="14.0" left="14.0" right="14.0" top="14.0" />
+                        </padding>
+                        <StackPane styleClass="feature-icon-box, feature-icon-teal">
+                            <Label styleClass="feature-icon-text-teal" text="🔒" />
+                        </StackPane>
+                        <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                            <Label styleClass="feature-title" text="100% Surprise Protection" />
+                            <Label styleClass="feature-body" text="Contributions and secret gift chats stay completely invisible to the wish list owner until reveal." wrapText="true" />
+                        </VBox>
+                    </HBox>
+
+                    <HBox alignment="TOP_LEFT" spacing="12.0" styleClass="feature-card, feature-card-amber">
+                        <padding>
+                            <Insets bottom="14.0" left="14.0" right="14.0" top="14.0" />
+                        </padding>
+                        <StackPane styleClass="feature-icon-box, feature-icon-amber">
+                            <Label styleClass="feature-icon-text-amber" text="🎬" />
+                        </StackPane>
+                        <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                            <Label styleClass="feature-title" text="Video Gift Reveals" />
+                            <Label styleClass="feature-body" text="When a gift reaches 100%, contributors upload a short celebration video delivered straight to the receiver." wrapText="true" />
+                        </VBox>
+                    </HBox>
+                </VBox>
+            </VBox>
+
+            <!-- Right Form Panel -->
+            <StackPane styleClass="form-panel" HBox.hgrow="ALWAYS">
+                <VBox alignment="CENTER_LEFT" maxWidth="380.0" spacing="18.0">
+                    <padding>
+                        <Insets bottom="32.0" left="24.0" right="24.0" top="32.0" />
+                    </padding>
+
+                    <!-- Segmented Tab Switcher -->
+                    <HBox alignment="CENTER_LEFT" maxWidth="-Infinity" spacing="4.0" styleClass="tab-switcher">
+                        <Button onAction="#handleGoToLogin" styleClass="tab-button" text="Sign In" />
+                        <Button styleClass="tab-button, tab-button-active" text="Create Account" />
+                    </HBox>
+
+                    <!-- Server IP Chip -->
+                    <Button fx:id="serverIpButton" onAction="#handleServerSettings" styleClass="server-ip-chip" text="⚙  Server IP: 192.168.1.10" />
+
+                    <!-- Form Fields (matches USERS table: name, birth_date, password) -->
+                    <VBox spacing="14.0">
+                        <VBox spacing="6.0">
+                            <Label styleClass="field-label" text="Full Display Name" />
+                            <TextField fx:id="nameField" promptText="e.g., Youssef Mahmoud" styleClass="auth-input" />
+                        </VBox>
+
+                        <VBox spacing="6.0">
+                            <HBox alignment="BASELINE_LEFT" spacing="6.0">
+                                <Label styleClass="field-label" text="Birth Date" />
+                                <Label styleClass="optional-hint" text="(optional)" />
+                            </HBox>
+                            <DatePicker fx:id="birthDatePicker" maxWidth="Infinity" promptText="Select your birth date" styleClass="auth-date-picker" />
+                        </VBox>
+
+                        <VBox spacing="6.0">
+                            <Label styleClass="field-label" text="Password" />
+                            <PasswordField fx:id="passwordField" promptText="Minimum 8 characters" styleClass="auth-input" />
+                        </VBox>
+                    </VBox>
+
+                    <Label fx:id="errorLabel" managed="false" styleClass="error-label" visible="false" wrapText="true" />
+
+                    <Button fx:id="registerButton" defaultButton="true" maxWidth="Infinity" onAction="#handleRegister" styleClass="primary-auth-button" text="Create Account &amp; Personal Wish List" />
+
+                    <!-- Link to Login -->
+                    <HBox alignment="CENTER" spacing="6.0">
+                        <Label styleClass="switch-prompt-text" text="Already have an account?" />
+                        <Hyperlink onAction="#handleGoToLogin" styleClass="switch-prompt-link" text="Sign In" />
+                    </HBox>
+                </VBox>
+            </StackPane>
+        </HBox>
+    </center>
+</BorderPane>
