@@ -1,5 +1,7 @@
 package com.mycompany.wishiclient.controller;
 
+import com.mycompany.wishiclient.model.User;
+import com.mycompany.wishiclient.network.Session;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import javafx.event.ActionEvent;
@@ -30,8 +32,13 @@ public class ProfileController {
 
     @FXML
     private void initialize() {
-        updateSummary("User Name", null);
-        nameField.setText("");
+        User currentUser = Session.getCurrentUser();
+        if (currentUser != null) {
+            setUserData(currentUser.getName(), currentUser.getBirthDate());
+        } else {
+            updateSummary("User Name", null);
+            nameField.setText("");
+        }
     }
 
     public void setUserData(String name, LocalDate birthDate) {
@@ -64,7 +71,7 @@ public class ProfileController {
                 : "Birth date not set");
     }
 
-    private String buildInitials(String name) {
+    static String buildInitials(String name) {
         String[] parts = name.trim().split("\\s+");
         if (parts.length >= 2 && !parts[0].isEmpty() && !parts[1].isEmpty()) {
             return ("" + parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
