@@ -141,6 +141,7 @@ public class MainController implements Initializable {
 
     @FXML
     private void handleShowNotifications() {
+        showPage("notification" , navNotificationsButton);
     }
 
     @FXML
