@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane fitToWidth="true"
+            hbarPolicy="NEVER"
+            styleClass="content-scroll"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.mycompany.wishiclient.controller.FriendsWishListsController">
+    <content>
+        <VBox spacing="20.0" styleClass="app-root">
+            <padding>
+                <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
+            </padding>
+
+            <!-- ==================== HEADER CARD ==================== -->
+            <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="header-card">
+                <padding>
+                    <Insets bottom="20.0" left="24.0" right="24.0" top="20.0" />
+                </padding>
+
+                <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                    <Label styleClass="badge-teal" text="SCR-06 • Buyer Collaborative Gifting View" />
+                    <Label fx:id="wishListTitleLabel" styleClass="page-title" text="Omar's Tech &amp; Coffee Wishlist" />
+                    <Label fx:id="wishListDescriptionLabel" styleClass="friend-email" text="Upgrade picks for my home desk setup." />
+                </VBox>
+
+                <VBox alignment="CENTER_RIGHT" spacing="6.0">
+                    <Label styleClass="friend-email" text="Viewing Friend:" />
+                    <ComboBox fx:id="friendSelectorComboBox"
+                              onAction="#handleFriendChanged"
+                              prefHeight="40.0"
+                              prefWidth="185.0"
+                              promptText="Omar Tarek"
+                              styleClass="friend-selector-combo" />
+                </VBox>
+            </HBox>
+
+            <!-- ==================== WISH ITEMS GRID ==================== -->
+            <FlowPane fx:id="friendWishItemsPane" hgap="18.0" vgap="18.0">
+
+                <!-- Sample Card 1: Available / Partially Funded -->
+                <VBox prefWidth="470.0" spacing="16.0" styleClass="card">
+                    <padding>
+                        <Insets bottom="20.0" left="22.0" right="22.0" top="20.0" />
+                    </padding>
+
+                    <HBox alignment="TOP_LEFT" spacing="14.0">
+                        <StackPane minHeight="56.0" minWidth="56.0" prefHeight="56.0" prefWidth="56.0" styleClass="wish-thumb-box">
+                            <ImageView fitHeight="36.0" fitWidth="36.0" pickOnBounds="true" preserveRatio="true" />
+                            <Label styleClass="wish-thumb-emoji" text="⌨️" />
+                        </StackPane>
+
+                        <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                            <Label styleClass="friend-name" text="Keychron K2 Mechanical Keyboard (RGB)" wrapText="true" />
+                            <HBox spacing="4.0">
+                                <Label styleClass="friend-email" text="Target Price:" />
+                                <Label styleClass="status-accepted-text" text="750 EGP" />
+                            </HBox>
+                        </VBox>
+
+                        <Label styleClass="badge-teal" text="Available" />
+                    </HBox>
+
+                    <!-- Funding Box -->
+                    <VBox spacing="10.0" styleClass="funding-box">
+                        <padding>
+                            <Insets bottom="14.0" left="16.0" right="16.0" top="14.0" />
+                        </padding>
+
+                        <HBox alignment="CENTER_LEFT">
+                            <Label styleClass="funding-funded-text" text="Funded: 450 EGP (60%)" />
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Label styleClass="friend-email" text="Remaining: 300 EGP" />
+                        </HBox>
+
+                        <ProgressBar maxWidth="1.7976931348623157E308" prefHeight="10.0" progress="0.6" styleClass="funding-progress-teal" />
+
+                        <FlowPane hgap="6.0" vgap="6.0">
+                            <Label styleClass="friend-email" text="Contributors:" />
+                            <Label styleClass="contributor-chip" text="Salma Hassan (450 EGP)" />
+                        </FlowPane>
+                    </VBox>
+
+                    <Separator />
+
+                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                        <Button maxWidth="1.7976931348623157E308"
+                                onAction="#handleContributeMoney"
+                                prefHeight="42.0"
+                                styleClass="btn-teal-solid"
+                                text="Contribute Money"
+                                HBox.hgrow="ALWAYS" />
+                        <Button onAction="#handleOpenSecretChat"
+                                prefHeight="42.0"
+                                styleClass="btn-secret-chat"
+                                text="Secret Chat" />
+                    </HBox>
+                </VBox>
+
+                <!-- Sample Card 2: Fully Funded -->
+                <VBox prefWidth="470.0" spacing="16.0" styleClass="card">
+                    <padding>
+                        <Insets bottom="20.0" left="22.0" right="22.0" top="20.0" />
+                    </padding>
+
+                    <HBox alignment="TOP_LEFT" spacing="14.0">
+                        <StackPane minHeight="56.0" minWidth="56.0" prefHeight="56.0" prefWidth="56.0" styleClass="wish-thumb-box-yellow">
+                            <ImageView fitHeight="36.0" fitWidth="36.0" pickOnBounds="true" preserveRatio="true" />
+                            <Label styleClass="wish-thumb-emoji" text="☕" />
+                        </StackPane>
+
+                        <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                            <Label styleClass="friend-name" text="Nespresso Vertuo Next Coffee Machine" wrapText="true" />
+                            <HBox spacing="4.0">
+                                <Label styleClass="friend-email" text="Target Price:" />
+                                <Label styleClass="status-accepted-text" text="900 EGP" />
+                            </HBox>
+                        </VBox>
+
+                        <Label alignment="CENTER" styleClass="badge-yellow" text="Fully&#10;Funded" />
+                    </HBox>
+
+                    <!-- Funding Box -->
+                    <VBox spacing="10.0" styleClass="funding-box">
+                        <padding>
+                            <Insets bottom="14.0" left="16.0" right="16.0" top="14.0" />
+                        </padding>
+
+                        <HBox alignment="CENTER_LEFT">
+                            <Label styleClass="funding-funded-text" text="Funded: 900 EGP (100%)" />
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Label styleClass="friend-email" text="Remaining: 0 EGP" />
+                        </HBox>
+
+                        <ProgressBar maxWidth="1.7976931348623157E308" prefHeight="10.0" progress="1.0" styleClass="funding-progress-yellow" />
+
+                        <FlowPane hgap="6.0" vgap="6.0">
+                            <Label styleClass="friend-email" text="Contributors:" />
+                            <Label styleClass="contributor-chip" text="Nour El-Din (500 EGP)" />
+                            <Label styleClass="contributor-chip" text="Salma Hassan (400 EGP)" />
+                        </FlowPane>
+                    </VBox>
+
+                    <Separator />
+
+                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                        <Button maxWidth="1.7976931348623157E308"
+                                onAction="#handleConfirmPurchase"
+                                prefHeight="42.0"
+                                styleClass="btn-yellow"
+                                text="Confirm Purchase &amp; Upload Video"
+                                HBox.hgrow="ALWAYS" />
+                        <Button onAction="#handleOpenSecretChat"
+                                prefHeight="42.0"
+                                styleClass="btn-secret-chat"
+                                text="Secret Chat" />
+                    </HBox>
+                </VBox>
+
+            </FlowPane>
+        </VBox>
+    </content>
+</ScrollPane>

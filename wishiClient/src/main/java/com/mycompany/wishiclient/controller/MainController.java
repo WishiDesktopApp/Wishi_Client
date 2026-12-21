@@ -59,12 +59,12 @@ public class MainController implements Initializable {
     private StackPane contentPane;
 
     private List<Button> navButtons;
-    
+
     private static MainController instance;
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        
+
         instance = this;
         navButtons = List.of(
                 navMyWishListButton,
@@ -116,7 +116,7 @@ public class MainController implements Initializable {
     }
 
     @FXML
-    public  void handleShowProductCatalog() {
+    public void handleShowProductCatalog() {
         showPage("product_category", navProductCatalogButton);
     }
 
@@ -124,7 +124,7 @@ public class MainController implements Initializable {
     private void handleShowFriends() {
         showPage("friends_and_requests", navFriendsButton);
     }
-    
+
     public static void openProductCatalog() { // this for add product in my wish list screen
         if (instance != null) {
             instance.showPage("product_category", instance.navProductCatalogButton);
@@ -133,6 +133,7 @@ public class MainController implements Initializable {
 
     @FXML
     private void handleShowFriendsWishLists() {
+        showPage("friends_wish_lists", navFriendsWishListsButton);
     }
 
     @FXML
