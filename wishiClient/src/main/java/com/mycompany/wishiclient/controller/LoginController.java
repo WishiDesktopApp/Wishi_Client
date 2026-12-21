@@ -1,8 +1,13 @@
 package com.mycompany.wishiclient.controller;
 
 import com.mycompany.wishiclient.App;
+import com.mycompany.wishiclient.model.User;
+import com.mycompany.wishiclient.network.ClientConnection;
+import com.mycompany.wishiclient.network.Response;
 import com.mycompany.wishiclient.network.ServerConfig;
+import com.mycompany.wishiclient.network.Session;
 import java.io.IOException;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -39,7 +44,65 @@ public class LoginController {
 
     @FXML
     private void handleLogin(ActionEvent event) {
-        // TODO: send login request (name, password) to server
+        String name = nameField.getText() == null ? "" : nameField.getText().trim();
+        String password = passwordField.getText() == null ? "" : passwordField.getText();
+
+        if (name.isEmpty() || password.isEmpty()) {
+            showError("Please enter both username and password.");
+            return;
+        }
+
+        hideError();
+        loginButton.setDisable(true);
+
+        User loginUser = new User();
+        loginUser.setName(name);
+        loginUser.setPassword(password);
+
+        Thread requestThread = new Thread(() -> {
+            try {
+                Response response = ClientConnection.sendRequest("LOGIN", loginUser);
+                Platform.runLater(() -> {
+                    loginButton.setDisable(false);
+                    if (response != null && response.isSuccess()) {
+                        User loggedInUser = ClientConnection.fromJson(response.getData(), User.class);
+                        if (loggedInUser == null) {
+                            showError("Server returned an empty user profile.");
+                            return;
+                        }
+                        Session.setCurrentUser(loggedInUser);
+                        try {
+                            App.setRoot("main_layout");
+                        } catch (IOException ex) {
+                            showError("Could not open main screen: " + ex.getMessage());
+                        }
+                    } else {
+                        String msg = response != null && response.getMessage() != null
+                                ? response.getMessage()
+                                : "Invalid username or password.";
+                        showError(msg);
+                    }
+                });
+            } catch (IOException ex) {
+                Platform.runLater(() -> {
+                    loginButton.setDisable(false);
+                    showError("Cannot reach server at " + ServerConfig.getEndpoint() + ".");
+                });
+            }
+        }, "login-request-thread");
+        requestThread.setDaemon(true);
+        requestThread.start();
+    }
+
+    private void showError(String message) {
+        errorLabel.setText(message);
+        errorLabel.setVisible(true);
+        errorLabel.setManaged(true);
+    }
+
+    private void hideError() {
+        errorLabel.setVisible(false);
+        errorLabel.setManaged(false);
     }
 
     @FXML

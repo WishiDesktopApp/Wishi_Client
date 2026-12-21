@@ -12,4 +12,6 @@ module com.mycompany.wishiclient {
     opens com.mycompany.wishiclient.network to org.eclipse.yasson;
     opens com.mycompany.wishiclient to javafx.fxml;
     exports com.mycompany.wishiclient;
+    exports com.mycompany.wishiclient.model;
+    exports com.mycompany.wishiclient.network;
 }
