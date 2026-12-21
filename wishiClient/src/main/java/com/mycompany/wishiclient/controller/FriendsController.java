@@ -13,6 +13,7 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.Node;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
 /**
@@ -44,19 +45,59 @@ public class FriendsController implements Initializable {
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        // TODO
+        showAcceptedTab();
     }    
     
     @FXML
     private void handleShowAcceptedTab(ActionEvent event) {
+        showAcceptedTab();
     }
 
     @FXML
     private void handleShowIncomingTab(ActionEvent event) {
+        showIncomingTab();
     }
 
     @FXML
     private void handleShowFindUsersTab(ActionEvent event) {
+        showFindUsersTab();
+    }
+
+    private void showAcceptedTab() {
+        setTabVisible(acceptedFriendsPane, true);
+        setTabVisible(incomingRequestsPane, false);
+        setTabVisible(findUsersPane, false);
+        setActiveTab(acceptedTabButton);
+    }
+
+    private void showIncomingTab() {
+        setTabVisible(acceptedFriendsPane, false);
+        setTabVisible(incomingRequestsPane, true);
+        setTabVisible(findUsersPane, false);
+        setActiveTab(incomingTabButton);
+    }
+
+    private void showFindUsersTab() {
+        setTabVisible(acceptedFriendsPane, false);
+        setTabVisible(incomingRequestsPane, false);
+        setTabVisible(findUsersPane, true);
+        setActiveTab(findUsersTabButton);
+    }
+
+    private void setTabVisible(Node pane, boolean visible) {
+        pane.setVisible(visible);
+        pane.setManaged(visible);
+    }
+
+    private void setActiveTab(Button activeButton) {
+        setTabButtonState(acceptedTabButton, activeButton == acceptedTabButton);
+        setTabButtonState(incomingTabButton, activeButton == incomingTabButton);
+        setTabButtonState(findUsersTabButton, activeButton == findUsersTabButton);
+    }
+
+    private void setTabButtonState(Button button, boolean active) {
+        button.getStyleClass().removeAll("tab-button", "tab-button-active");
+        button.getStyleClass().add(active ? "tab-button-active" : "tab-button");
     }
 
     @FXML
