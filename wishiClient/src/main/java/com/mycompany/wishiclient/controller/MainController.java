@@ -145,6 +145,7 @@ public class MainController implements Initializable {
 
     @FXML
     private void handleShowMyProfile() {
+        showPage("profile", navMyProfileButton);
     }
 
     @FXML
