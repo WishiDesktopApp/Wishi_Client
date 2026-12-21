@@ -773,3 +773,22 @@
     -fx-font-weight: 600;
     -fx-text-fill: #DC2626;
 }
+
+/* ----------------------------------------------------------------------------
+ * 10. NOTIFICATIONS LIST VIEW
+ * ---------------------------------------------------------------------------- */
+.notifications-list {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.notifications-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 0 0 10px 0;
+}
+
+.notifications-list .list-cell:filled:selected,
+.notifications-list .list-cell:filled:selected:hover {
+    -fx-background-color: transparent;
+}
