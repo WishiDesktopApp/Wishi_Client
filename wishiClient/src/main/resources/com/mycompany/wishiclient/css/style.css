@@ -773,7 +773,7 @@
     -fx-font-weight: 600;
     -fx-text-fill: #DC2626;
 }
-<<<<<<< HEAD
+
 .profile-status-error {
     -fx-font-size: 12px;
     -fx-font-weight: 600;
@@ -930,7 +930,7 @@
 .btn-secret-chat:hover {
     -fx-background-color: rgba(247, 182, 210, 0.36);
 }
-=======
+
 
 /* ----------------------------------------------------------------------------
  * 10. NOTIFICATIONS LIST VIEW
@@ -950,4 +950,4 @@
 .notifications-list .list-cell:filled:selected:hover {
     -fx-background-color: transparent;
 }
->>>>>>> 43f7d743b6b3d49cec951bd4a95848793b678eea
+
