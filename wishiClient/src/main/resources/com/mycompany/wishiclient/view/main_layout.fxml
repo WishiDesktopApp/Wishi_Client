@@ -11,7 +11,7 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane fx:id="mainBorderPane" prefHeight="760.0" prefWidth="1240.0" styleClass="app-root" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.wishiclient.controller.MainController">
+<BorderPane fx:id="mainBorderPane" prefHeight="760.0" prefWidth="1240.0" styleClass="app-root" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.wishiclient.controller.MainController">
 
     <!-- ==================== LEFT PERSISTENT SIDEBAR ==================== -->
     <left>
