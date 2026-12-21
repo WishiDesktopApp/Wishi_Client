@@ -11,16 +11,16 @@ import java.math.BigDecimal;
  * @author mohme
  */
 public class WishCardData {
-    
-    private final int wishId;
-    private final String itemName;
-    private final BigDecimal price;
-    private final String description;
-    private final String imageUrl;
-    private final String categoryName;
-    private final String status;
-    private final boolean revealed;   // true when the gift was revealed
-    private final String giftedBy;    // used only when revealed (for example "Omar Tarek & Salma Hassan")
+
+    private int wishId;
+    private String itemName;
+    private BigDecimal price;
+    private String description;
+    private String imageUrl;
+    private String categoryName;
+    private String status;
+    private boolean revealed;   // true when the gift was revealed
+    private String giftedBy;    // used only when revealed (for example "Omar Tarek & Salma Hassan")
 
     public WishCardData(int wishId, String itemName, BigDecimal price, String description,
             String imageUrl, String categoryName, String status, boolean revealed, String giftedBy) {
@@ -35,12 +35,27 @@ public class WishCardData {
         this.giftedBy = giftedBy;
     }
 
+    public WishCardData() {
+    }
+
     public int getWishId() {
         return wishId;
     }
 
+    public void setWishId(int wishId) {
+        this.wishId = wishId;
+    }
+
+    public void setItemName(String itemName) {
+        this.itemName = itemName;
+    }
+
     public String getItemName() {
         return itemName;
+    }
+
+    public void setPrice(BigDecimal price) {
+        this.price = price;
     }
 
     public BigDecimal getPrice() {
@@ -51,24 +66,48 @@ public class WishCardData {
         return description;
     }
 
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
     public String getImageUrl() {
         return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 
     public String getCategoryName() {
         return categoryName;
     }
 
+    public void setCategoryName(String categoryName) {
+        this.categoryName = categoryName;
+    }
+
     public String getStatus() {
         return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public void setRevealed(boolean revealed) {
+        this.revealed = revealed;
     }
 
     public boolean isRevealed() {
         return revealed;
     }
 
+    public void setGiftedBy(String giftedBy) {
+        this.giftedBy = giftedBy;
+    }
+
     public String getGiftedBy() {
         return giftedBy;
     }
-    
+
 }

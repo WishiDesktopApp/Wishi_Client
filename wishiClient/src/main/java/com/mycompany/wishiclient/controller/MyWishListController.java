@@ -2,19 +2,22 @@ package com.mycompany.wishiclient.controller;
 
 import com.mycompany.wishiclient.App;
 import com.mycompany.wishiclient.model.WishCardData;
+import com.mycompany.wishiclient.service.WishService;
 import java.io.IOException;
 import java.util.List;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.FlowPane;
 
 public class MyWishListController {
-    
-    private static final String CARD_FXML = "/com/mycompany/wishiclient/view/wish-item-card.fxml";
+
+    private static final String CARD_FXML = "/com/mycompany/wishiclient/view/item_card.fxml";
 
     @FXML
     private Label wishListTitleLabel;
@@ -28,11 +31,13 @@ public class MyWishListController {
     private Label wishCountLabel;
     @FXML
     private FlowPane wishItemsFlowPane;
-    
-   
-    
-    
-    
+
+    private final WishService wishService = new WishService();
+
+    @FXML
+    private void initialize() {
+        loadWishes();
+    }
 
     public void showWishes(List<WishCardData> wishes) {
         wishItemsFlowPane.getChildren().clear();
@@ -63,7 +68,28 @@ public class MyWishListController {
     @FXML
     private void handleAddFromCatalog(ActionEvent event) {
         MainController.openProductCatalog();
-        
+
+    }
+
+    private void loadWishes() {
+        wishService.loadRandomWishAsync()
+                .thenAccept(wish -> Platform.runLater(() -> {
+                    List<WishCardData> wishes = wish.isPresent() ? List.of(wish.get()) : List.of();
+                    showWishes(wishes);
+                }))
+                .exceptionally(ex -> {
+                    ex.printStackTrace();
+                    Platform.runLater(this::showLoadError);
+                    return null;
+                });
+    }
+
+    private void showLoadError() {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Couldn't load wishes");
+        alert.setHeaderText("Your wishes could not be loaded.");
+        alert.setContentText("Please check your connection to the server and try again.");
+        alert.showAndWait();
     }
 
 }

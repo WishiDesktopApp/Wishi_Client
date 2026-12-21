@@ -15,7 +15,7 @@ import javafx.scene.layout.VBox;
  *
  * @author mohme
  */
-public class AvilableProductCardController {
+public class AvailableProductCardController {
 
     @FXML
     private VBox productCardRoot;
