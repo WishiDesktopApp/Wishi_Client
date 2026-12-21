@@ -1,6 +1,10 @@
 
 package com.mycompany.wishiclient.controller;
 
+import com.mycompany.wishiclient.App;
+import com.mycompany.wishiclient.model.User;
+import com.mycompany.wishiclient.network.ClientConnection;
+import com.mycompany.wishiclient.network.Session;
 import java.io.IOException;
 import java.net.URL;
 import java.util.List;
@@ -75,6 +79,16 @@ public class MainController implements Initializable {
                 navNotificationsButton,
                 navMyProfileButton);
 
+        User currentUser = Session.getCurrentUser();
+        if (currentUser != null && currentUser.getName() != null && !currentUser.getName().isBlank()) {
+            String name = currentUser.getName().trim();
+            userNameLabel.setText(name);
+            userInitialsLabel.setText(ProfileController.buildInitials(name));
+            userEmailLabel.setText(currentUser.getBirthDate() != null
+                    ? currentUser.getBirthDate().toString()
+                    : "Active member");
+        }
+
         showPage("my_wish_list", navMyWishListButton);
     }
 
@@ -142,6 +156,7 @@ public class MainController implements Initializable {
 
     @FXML
     private void handleShowNotifications() {
+        showPage("notification" , navNotificationsButton);
     }
 
     @FXML
@@ -151,6 +166,12 @@ public class MainController implements Initializable {
 
     @FXML
     private void handleSignOut() {
-        // Implement sign out navigation here
+        Session.clear();
+        ClientConnection.close();
+        try {
+            App.setRoot("login");
+        } catch (IOException ex) {
+            ex.printStackTrace();
+        }
     }
 }
