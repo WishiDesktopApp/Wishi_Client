@@ -15,10 +15,13 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.DateCell;
+import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
+import java.time.LocalDate;
 
 public class LoginController {
 
@@ -107,6 +110,20 @@ public class LoginController {
     static void hideError(Label errorLabel) {
         errorLabel.setVisible(false);
         errorLabel.setManaged(false);
+    }
+
+    static void configureBirthDatePicker(DatePicker picker) {
+        picker.setEditable(false);
+        picker.getEditor().setOnMouseClicked(e -> picker.show());
+        picker.setDayCellFactory(dp -> new DateCell() {
+            @Override
+            public void updateItem(LocalDate item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null || item.isAfter(LocalDate.now())) {
+                    setDisable(true);
+                }
+            }
+        });
     }
 
     @FXML

@@ -32,6 +32,7 @@ public class ProfileController {
 
     @FXML
     private void initialize() {
+        LoginController.configureBirthDatePicker(birthDatePicker);
         User currentUser = Session.getCurrentUser();
         if (currentUser != null) {
             setUserData(currentUser.getName(), currentUser.getBirthDate());

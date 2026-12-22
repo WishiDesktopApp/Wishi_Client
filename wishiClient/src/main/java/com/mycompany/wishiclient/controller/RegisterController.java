@@ -34,6 +34,7 @@ public class RegisterController {
     @FXML
     private void initialize() {
         LoginController.refreshServerLabels(connectionStatusLabel, serverIpButton);
+        LoginController.configureBirthDatePicker(birthDatePicker);
     }
 
     @FXML
