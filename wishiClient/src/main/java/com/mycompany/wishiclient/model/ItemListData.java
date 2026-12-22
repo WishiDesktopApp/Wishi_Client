@@ -4,9 +4,11 @@
  */
 package com.mycompany.wishiclient.model;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  *
@@ -14,30 +16,41 @@ import java.util.Map;
  */
 public class ItemListData {
     
-    private  List<Item> items;
-    private  List<Category> categories;
+    private  List<Item> items = new ArrayList<>();
+    private  List<Category> categories =  new ArrayList<>();
     private  Map<Integer, String> categoryNames = new HashMap<>();
     
     
     public ItemListData(List<Item> items, List<Category> categories){
         this.items = items;
         this.categories = categories;
-        for (Category category : categories) {
-            categoryNames.put(category.getCategoryId(), category.getName());
-        }
+//        for (Category category : categories) {
+//            categoryNames.put(category.getCategoryId(), category.getName());
+//        }
     
     }
+    
+    public ItemListData(){}
     
     public List<Item> getItems() {
         return items;
     }
 
     public Map<Integer, String> getCategoryNames() {
-        return categoryNames;
+         return categories.stream()
+                .collect(Collectors.toMap(Category::getCategoryId, Category::getName));
     }
     
     public List<Category> getCategories() {
         return categories;
+    }
+    
+    public void setCategories(List<Category> categories) {
+        this.categories = categories;
+    }
+    
+     public void setItems(List<Item> items) {
+        this.items = items;
     }
     
 }

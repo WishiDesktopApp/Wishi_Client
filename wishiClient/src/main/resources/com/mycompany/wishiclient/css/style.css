@@ -951,3 +951,11 @@
     -fx-background-color: transparent;
 }
 
+#addedToWishListButton:disabled {
+    -fx-opacity: 1.0;
+    -fx-background-color: #E6F7F6;
+    -fx-border-color: #3EC1C5;
+    -fx-text-fill: #147B7F;
+    -fx-font-weight: 800;
+}
+
