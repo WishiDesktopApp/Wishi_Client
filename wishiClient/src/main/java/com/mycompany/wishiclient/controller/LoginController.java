@@ -36,6 +36,10 @@ public class LoginController {
     @FXML
     private PasswordField passwordField;
     @FXML
+    private TextField passwordVisibleField;
+    @FXML
+    private Button togglePasswordButton;
+    @FXML
     private Label errorLabel;
     @FXML
     private Button loginButton;
@@ -43,6 +47,12 @@ public class LoginController {
     @FXML
     private void initialize() {
         refreshServerLabels(connectionStatusLabel, serverIpButton);
+        bindPasswordToggle(passwordField, passwordVisibleField);
+    }
+
+    @FXML
+    private void handleTogglePassword(ActionEvent event) {
+        togglePasswordVisibility(passwordField, passwordVisibleField, togglePasswordButton);
     }
 
     @FXML
@@ -110,6 +120,27 @@ public class LoginController {
     static void hideError(Label errorLabel) {
         errorLabel.setVisible(false);
         errorLabel.setManaged(false);
+    }
+
+    static void bindPasswordToggle(PasswordField passwordField, TextField visibleField) {
+        visibleField.textProperty().bindBidirectional(passwordField.textProperty());
+    }
+
+    static void togglePasswordVisibility(PasswordField passwordField, TextField visibleField, Button toggleButton) {
+        boolean show = !visibleField.isVisible();
+        visibleField.setVisible(show);
+        visibleField.setManaged(show);
+        passwordField.setVisible(!show);
+        passwordField.setManaged(!show);
+
+        TextField activeField = show ? visibleField : passwordField;
+        if (show) {
+            toggleButton.getStyleClass().add("password-eye-button-active");
+        } else {
+            toggleButton.getStyleClass().remove("password-eye-button-active");
+        }
+        activeField.requestFocus();
+        activeField.positionCaret(activeField.getText() != null ? activeField.getText().length() : 0);
     }
 
     static void configureBirthDatePicker(DatePicker picker) {

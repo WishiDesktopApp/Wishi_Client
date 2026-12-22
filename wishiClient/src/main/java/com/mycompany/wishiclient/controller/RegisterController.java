@@ -27,6 +27,10 @@ public class RegisterController {
     @FXML
     private PasswordField passwordField;
     @FXML
+    private TextField passwordVisibleField;
+    @FXML
+    private Button togglePasswordButton;
+    @FXML
     private Label errorLabel;
     @FXML
     private Button registerButton;
@@ -35,6 +39,12 @@ public class RegisterController {
     private void initialize() {
         LoginController.refreshServerLabels(connectionStatusLabel, serverIpButton);
         LoginController.configureBirthDatePicker(birthDatePicker);
+        LoginController.bindPasswordToggle(passwordField, passwordVisibleField);
+    }
+
+    @FXML
+    private void handleTogglePassword(ActionEvent event) {
+        LoginController.togglePasswordVisibility(passwordField, passwordVisibleField, togglePasswordButton);
     }
 
     @FXML
