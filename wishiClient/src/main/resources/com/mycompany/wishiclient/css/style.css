@@ -556,6 +556,28 @@
     -fx-effect: dropshadow(gaussian, rgba(15, 110, 110, 0.18), 6, 0, 0, 0);
 }
 
+.password-field-input {
+    -fx-padding: 10px 40px 10px 14px;
+}
+
+.password-eye-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #94A3B8;
+    -fx-font-size: 14px;
+    -fx-padding: 4px 8px;
+    -fx-background-radius: 6px;
+    -fx-cursor: hand;
+}
+
+.password-eye-button:hover {
+    -fx-text-fill: #475569;
+    -fx-background-color: #F1F5F9;
+}
+
+.password-eye-button-active {
+    -fx-text-fill: #0F6E6E;
+}
+
 .primary-auth-button {
     -fx-background-color: #0F6E6E;
     -fx-text-fill: #FFFFFF;

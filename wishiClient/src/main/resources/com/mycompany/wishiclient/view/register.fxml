@@ -118,12 +118,20 @@
                                 <Label styleClass="field-label" text="Birth Date" />
                                 <Label styleClass="optional-hint" text="(optional)" />
                             </HBox>
-                            <DatePicker fx:id="birthDatePicker" maxWidth="Infinity" promptText="Select your birth date" styleClass="auth-date-picker" />
+                            <DatePicker fx:id="birthDatePicker" editable="false" maxWidth="Infinity" promptText="Select your birth date" styleClass="auth-date-picker" />
                         </VBox>
 
                         <VBox spacing="6.0">
                             <Label styleClass="field-label" text="Password" />
-                            <PasswordField fx:id="passwordField" promptText="Minimum 8 characters" styleClass="auth-input" />
+                            <StackPane>
+                                <PasswordField fx:id="passwordField" promptText="Minimum 8 characters" styleClass="auth-input, password-field-input" />
+                                <TextField fx:id="passwordVisibleField" managed="false" promptText="Minimum 8 characters" styleClass="auth-input, password-field-input" visible="false" />
+                                <Button fx:id="togglePasswordButton" focusTraversable="false" onAction="#handleTogglePassword" styleClass="password-eye-button" text="👁" StackPane.alignment="CENTER_RIGHT">
+                                    <StackPane.margin>
+                                        <Insets right="6.0" />
+                                    </StackPane.margin>
+                                </Button>
+                            </StackPane>
                         </VBox>
                     </VBox>
 

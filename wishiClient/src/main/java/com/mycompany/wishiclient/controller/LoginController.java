@@ -15,10 +15,13 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.DateCell;
+import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
+import java.time.LocalDate;
 
 public class LoginController {
 
@@ -33,6 +36,10 @@ public class LoginController {
     @FXML
     private PasswordField passwordField;
     @FXML
+    private TextField passwordVisibleField;
+    @FXML
+    private Button togglePasswordButton;
+    @FXML
     private Label errorLabel;
     @FXML
     private Button loginButton;
@@ -40,6 +47,12 @@ public class LoginController {
     @FXML
     private void initialize() {
         refreshServerLabels(connectionStatusLabel, serverIpButton);
+        bindPasswordToggle(passwordField, passwordVisibleField);
+    }
+
+    @FXML
+    private void handleTogglePassword(ActionEvent event) {
+        togglePasswordVisibility(passwordField, passwordVisibleField, togglePasswordButton);
     }
 
     @FXML
@@ -48,61 +61,100 @@ public class LoginController {
         String password = passwordField.getText() == null ? "" : passwordField.getText();
 
         if (name.isEmpty() || password.isEmpty()) {
-            showError("Please enter both username and password.");
+            showError(errorLabel, "Please enter both username and password.");
             return;
         }
-
-        hideError();
-        loginButton.setDisable(true);
 
         User loginUser = new User();
         loginUser.setName(name);
         loginUser.setPassword(password);
 
+        sendAuthRequest("LOGIN", loginUser, loginButton, errorLabel, "Invalid username or password.");
+    }
+
+    static void sendAuthRequest(String action, User payload, Button submitButton, Label errorLabel, String defaultError) {
+        hideError(errorLabel);
+        submitButton.setDisable(true);
+
         Thread requestThread = new Thread(() -> {
             try {
-                Response response = ClientConnection.sendRequest("LOGIN", loginUser);
+                Response response = ClientConnection.sendRequest(action, payload);
                 Platform.runLater(() -> {
-                    loginButton.setDisable(false);
+                    submitButton.setDisable(false);
                     if (response != null && response.isSuccess()) {
-                        User loggedInUser = ClientConnection.fromJson(response.getData(), User.class);
-                        if (loggedInUser == null) {
-                            showError("Server returned an empty user profile.");
+                        User authenticatedUser = ClientConnection.fromJson(response.getData(), User.class);
+                        if (authenticatedUser == null) {
+                            showError(errorLabel, "Server returned an empty user profile.");
                             return;
                         }
-                        Session.setCurrentUser(loggedInUser);
+                        Session.setCurrentUser(authenticatedUser);
                         try {
                             App.setRoot("main_layout");
                         } catch (IOException ex) {
-                            showError("Could not open main screen: " + ex.getMessage());
+                            showError(errorLabel, "Could not open main screen: " + ex.getMessage());
                         }
                     } else {
                         String msg = response != null && response.getMessage() != null
                                 ? response.getMessage()
-                                : "Invalid username or password.";
-                        showError(msg);
+                                : defaultError;
+                        showError(errorLabel, msg);
                     }
                 });
             } catch (IOException ex) {
                 Platform.runLater(() -> {
-                    loginButton.setDisable(false);
-                    showError("Cannot reach server at " + ServerConfig.getEndpoint() + ".");
+                    submitButton.setDisable(false);
+                    showError(errorLabel, "Cannot reach server at " + ServerConfig.getEndpoint() + ".");
                 });
             }
-        }, "login-request-thread");
+        }, action.toLowerCase() + "-request-thread");
         requestThread.setDaemon(true);
         requestThread.start();
     }
 
-    private void showError(String message) {
+    static void showError(Label errorLabel, String message) {
         errorLabel.setText(message);
         errorLabel.setVisible(true);
         errorLabel.setManaged(true);
     }
 
-    private void hideError() {
+    static void hideError(Label errorLabel) {
         errorLabel.setVisible(false);
         errorLabel.setManaged(false);
+    }
+
+    static void bindPasswordToggle(PasswordField passwordField, TextField visibleField) {
+        visibleField.textProperty().bindBidirectional(passwordField.textProperty());
+    }
+
+    static void togglePasswordVisibility(PasswordField passwordField, TextField visibleField, Button toggleButton) {
+        boolean show = !visibleField.isVisible();
+        visibleField.setVisible(show);
+        visibleField.setManaged(show);
+        passwordField.setVisible(!show);
+        passwordField.setManaged(!show);
+
+        TextField activeField = show ? visibleField : passwordField;
+        if (show) {
+            toggleButton.getStyleClass().add("password-eye-button-active");
+        } else {
+            toggleButton.getStyleClass().remove("password-eye-button-active");
+        }
+        activeField.requestFocus();
+        activeField.positionCaret(activeField.getText() != null ? activeField.getText().length() : 0);
+    }
+
+    static void configureBirthDatePicker(DatePicker picker) {
+        picker.setEditable(false);
+        picker.getEditor().setOnMouseClicked(e -> picker.show());
+        picker.setDayCellFactory(dp -> new DateCell() {
+            @Override
+            public void updateItem(LocalDate item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null || item.isAfter(LocalDate.now())) {
+                    setDisable(true);
+                }
+            }
+        });
     }
 
     @FXML

@@ -55,7 +55,7 @@
                             <Label styleClass="profile-field-label" text="Birth Date" />
                             <Label styleClass="optional-hint" text="(optional)" />
                         </HBox>
-                        <DatePicker fx:id="birthDatePicker" maxWidth="Infinity" promptText="Select your birth date" styleClass="auth-date-picker" />
+                        <DatePicker fx:id="birthDatePicker" editable="false" maxWidth="Infinity" promptText="Select your birth date" styleClass="auth-date-picker" />
                     </VBox>
                 </VBox>
 
