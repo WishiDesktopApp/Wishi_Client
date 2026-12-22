@@ -1,7 +1,9 @@
 package com.mycompany.wishiclient.controller;
 
 import com.mycompany.wishiclient.App;
+import com.mycompany.wishiclient.model.User;
 import java.io.IOException;
+import java.time.LocalDate;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -36,7 +38,25 @@ public class RegisterController {
 
     @FXML
     private void handleRegister(ActionEvent event) {
-        // TODO: send register request (name, birthDate, password) to server
+        String name = nameField.getText() == null ? "" : nameField.getText().trim();
+        LocalDate birthDate = birthDatePicker.getValue();
+        String password = passwordField.getText() == null ? "" : passwordField.getText();
+
+        if (name.isEmpty()) {
+            LoginController.showError(errorLabel, "Please enter your name.");
+            return;
+        }
+        if (password.length() < 8) {
+            LoginController.showError(errorLabel, "Password must be at least 8 characters.");
+            return;
+        }
+
+        User newUser = new User();
+        newUser.setName(name);
+        newUser.setBirthDate(birthDate);
+        newUser.setPassword(password);
+
+        LoginController.sendAuthRequest("REGISTER", newUser, registerButton, errorLabel, "Could not create account.");
     }
 
     @FXML
