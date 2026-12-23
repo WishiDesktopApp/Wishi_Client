@@ -61,6 +61,8 @@ public final class ClientConnection {
     public static synchronized Response sendRequest(String action, Object payload) throws IOException {
         String payloadJson = payload != null ? JSONB.toJson(payload) : null;
         String requestJson = JSONB.toJson(new Request(action, payloadJson));
+        String safePayloadJson = redactSensitiveFields(payloadJson);
+        System.out.println("Outgoing request: " + JSONB.toJson(new Request(action, safePayloadJson)));
 
         try {
             return sendRaw(requestJson);
@@ -82,7 +84,22 @@ public final class ClientConnection {
         if (responseLine == null) {
             throw new IOException("Server closed the connection.");
         }
-        return JSONB.fromJson(responseLine, Response.class);
+        Response response = JSONB.fromJson(responseLine, Response.class);
+        if (response == null) {
+            System.out.println("Incoming response: " + responseLine);
+        } else {
+            String safeData = redactSensitiveFields(response.getData());
+            System.out.println("Incoming response: success=" + response.isSuccess()
+                    + ", message=" + response.getMessage()
+                    + ", data=" + safeData);
+        }
+        return response;
+    }
+
+    private static String redactSensitiveFields(String json) {
+        return json == null ? null : json.replaceAll(
+                "(?i)(\"(?:password|token|secret)\"\\s*:\\s*\")(?:\\\\.|[^\"\\\\])*(\")",
+                "$1[REDACTED]$2");
     }
 
     public static <T> T fromJson(String json, Class<T> type) {
