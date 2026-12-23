@@ -981,3 +981,224 @@
     -fx-font-weight: 800;
 }
 
+/* ----------------------------------------------------------------------------
+ * 11. CHATS & SECRET GROUPS VIEW (chats.fxml / SCR-07 & SCR-08)
+ * ---------------------------------------------------------------------------- */
+.chat-shell {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E2E8F0;
+    -fx-border-width: 1px;
+    -fx-background-radius: 18px;
+    -fx-border-radius: 18px;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.04), 10, 0, 0, 2);
+}
+
+.chat-conversations-pane {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: transparent #E2E8F0 transparent transparent;
+    -fx-border-width: 0 1px 0 0;
+    -fx-background-radius: 18px 0 0 18px;
+}
+
+.chat-kicker {
+    -fx-font-size: 10px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #0F6E6E;
+}
+
+.chat-new-button {
+    -fx-background-color: rgba(62, 193, 197, 0.14);
+    -fx-text-fill: #147B7F;
+    -fx-border-color: rgba(62, 193, 197, 0.45);
+    -fx-border-width: 1px;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-padding: 5px 10px;
+    -fx-font-size: 11px;
+    -fx-font-weight: 800;
+    -fx-cursor: hand;
+}
+
+.chat-new-button:hover {
+    -fx-background-color: rgba(62, 193, 197, 0.24);
+}
+
+.chat-room-card {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E2E8F0;
+    -fx-border-width: 1px;
+    -fx-background-radius: 14px;
+    -fx-border-radius: 14px;
+    -fx-cursor: hand;
+}
+
+.chat-room-card:hover {
+    -fx-border-color: #3EC1C5;
+    -fx-background-color: #F8FAFC;
+}
+
+.chat-room-card-active {
+    -fx-background-color: rgba(62, 193, 197, 0.10);
+    -fx-border-color: #3EC1C5;
+    -fx-border-width: 1.5px;
+    -fx-background-radius: 14px;
+    -fx-border-radius: 14px;
+    -fx-cursor: hand;
+}
+
+.chat-badge-secret {
+    -fx-background-color: rgba(62, 193, 197, 0.16);
+    -fx-text-fill: #147B7F;
+    -fx-font-size: 11px;
+    -fx-font-weight: 800;
+    -fx-padding: 2px 9px;
+    -fx-background-radius: 999px;
+}
+
+.chat-badge-private {
+    -fx-background-color: rgba(255, 210, 77, 0.28);
+    -fx-text-fill: #8A5200;
+    -fx-font-size: 11px;
+    -fx-font-weight: 800;
+    -fx-padding: 2px 9px;
+    -fx-background-radius: 999px;
+}
+
+.chat-room-title {
+    -fx-font-size: 13.5px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #1E293B;
+}
+
+.chat-room-preview {
+    -fx-font-size: 12px;
+    -fx-text-fill: #64748B;
+}
+
+.chat-thread-pane {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 0 18px 18px 0;
+}
+
+.chat-thread-header {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: transparent transparent #E2E8F0 transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.chat-thread-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #0F172A;
+}
+
+.chat-thread-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: #64748B;
+}
+
+.chat-secret-banner {
+    -fx-background-color: #FFFDF2;
+    -fx-border-color: #FCD34D;
+    -fx-border-width: 1px;
+    -fx-background-radius: 12px;
+    -fx-border-radius: 12px;
+}
+
+.chat-secret-icon {
+    -fx-border-color: #B45309;
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 999px;
+    -fx-min-width: 20px;
+    -fx-min-height: 20px;
+    -fx-max-width: 20px;
+    -fx-max-height: 20px;
+    -fx-alignment: CENTER;
+    -fx-font-size: 11px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #B45309;
+}
+
+.chat-secret-banner-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: #92400E;
+    -fx-font-weight: 600;
+}
+
+.chat-messages-scroll {
+    -fx-background-color: #FFFFFF;
+    -fx-background: #FFFFFF;
+    -fx-border-color: transparent;
+}
+
+.chat-messages-scroll > .viewport {
+    -fx-background-color: #FFFFFF;
+}
+
+.chat-msg-meta {
+    -fx-font-size: 11px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #475569;
+}
+
+.chat-bubble-received {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #CBD5E1;
+    -fx-border-width: 1px;
+    -fx-background-radius: 4px 16px 16px 16px;
+    -fx-border-radius: 4px 16px 16px 16px;
+    -fx-padding: 11px 16px;
+    -fx-text-fill: #1E293B;
+    -fx-font-size: 13px;
+}
+
+.chat-bubble-sent {
+    -fx-background-color: #0F6E6E;
+    -fx-background-radius: 16px 4px 16px 16px;
+    -fx-padding: 11px 16px;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 13px;
+}
+
+.chat-composer-bar {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E2E8F0 transparent transparent transparent;
+    -fx-border-width: 1px 0 0 0;
+    -fx-background-radius: 0 0 18px 0;
+}
+
+.chat-input {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #CBD5E1;
+    -fx-border-width: 1px;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-padding: 10px 14px;
+    -fx-font-size: 13px;
+    -fx-text-fill: #0F172A;
+    -fx-prompt-text-fill: #94A3B8;
+}
+
+.chat-input:focused {
+    -fx-border-color: #0F6E6E;
+}
+
+.chat-send-btn {
+    -fx-background-color: #0F6E6E;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 13px;
+    -fx-font-weight: 700;
+    -fx-padding: 10px 20px;
+    -fx-background-radius: 10px;
+    -fx-cursor: hand;
+}
+
+.chat-send-btn:hover {
+    -fx-background-color: #0B5858;
+}
+
+.chat-send-btn:pressed {
+    -fx-background-color: #094949;
+}
+
+

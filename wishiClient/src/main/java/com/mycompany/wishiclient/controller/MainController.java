@@ -43,6 +43,8 @@ public class MainController implements Initializable {
 
     @FXML
     private Label notificationsBadgeLabel;
+    @FXML
+    private Label chatsBadgeLabel;
 
     @FXML
     private Button navMyProfileButton;
@@ -152,6 +154,27 @@ public class MainController implements Initializable {
 
     @FXML
     private void handleShowChats() {
+        showPage("chats", navChatsButton);
+    }
+
+    public void updateChatsBadge(int unreadCount) {
+        if (chatsBadgeLabel == null) {
+            return;
+        }
+        if (unreadCount > 0) {
+            chatsBadgeLabel.setText(String.valueOf(unreadCount));
+            chatsBadgeLabel.setVisible(true);
+            chatsBadgeLabel.setManaged(true);
+        } else {
+            chatsBadgeLabel.setVisible(false);
+            chatsBadgeLabel.setManaged(false);
+        }
+    }
+
+    public static void refreshChatsBadge(int unreadCount) {
+        if (instance != null) {
+            instance.updateChatsBadge(unreadCount);
+        }
     }
 
     @FXML

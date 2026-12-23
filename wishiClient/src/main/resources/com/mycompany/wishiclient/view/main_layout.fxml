@@ -47,7 +47,15 @@
 
                 <Button fx:id="navFriendsWishListsButton" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" onAction="#handleShowFriendsWishLists" styleClass="nav-button" text="Friends' Wish Lists" />
 
-                <Button fx:id="navChatsButton" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" onAction="#handleShowChats" styleClass="nav-button" text="Chats &amp; Secret Groups" />
+                <!-- Chats & Secret Groups + unread chats counter badge -->
+                <StackPane>
+                    <Button fx:id="navChatsButton" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" onAction="#handleShowChats" styleClass="nav-button" text="Chats &amp; Secret Groups" />
+                    <Label fx:id="chatsBadgeLabel" managed="false" mouseTransparent="true" styleClass="badge-yellow" visible="false" StackPane.alignment="CENTER_RIGHT">
+                        <StackPane.margin>
+                            <Insets right="10.0" />
+                        </StackPane.margin>
+                    </Label>
+                </StackPane>
 
                 <!-- Notifications + counter badge -->
                 <StackPane>
