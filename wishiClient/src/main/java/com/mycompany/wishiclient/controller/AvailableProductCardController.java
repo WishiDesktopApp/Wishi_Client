@@ -5,6 +5,7 @@
 package com.mycompany.wishiclient.controller;
 
 import com.mycompany.wishiclient.model.Item;
+import java.io.ByteArrayInputStream;
 import java.util.function.Consumer;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -53,19 +54,20 @@ public class AvailableProductCardController {
         priceLabel.setText(item.getPrice() + " EGP");
         productNameLabel.setText(item.getName());
         productDescriptionLabel.setText(item.getDescription());
-        showImage(item.getImageUrl());
+        showImage(item.getImageData());
         showAsAdded(false);
         setAddEnabled(true);
     }
     
-    private void showImage(String url) {
-        if (url == null || url.isBlank()) {
+    private void showImage(byte[] imageData) {
+        productImageView.setImage(null);
+        if (imageData == null || imageData.length == 0) {
             return;
         }
         try {
-            productImageView.setImage(new Image(url, true));
+            productImageView.setImage(new Image(new ByteArrayInputStream(imageData)));
         } catch (IllegalArgumentException ex) {
-            // invalid image url: the card is shown without an image
+            // invalid image data: the card is shown without an image
         }
     }
 

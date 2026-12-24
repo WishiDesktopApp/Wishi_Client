@@ -2,6 +2,7 @@ package com.mycompany.wishiclient.controller;
 
 import com.mycompany.wishiclient.App;
 import com.mycompany.wishiclient.model.WishCardData;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -52,7 +53,7 @@ public class ItemCardController {
         itemPriceLabel.setText(wish.getPrice() + " EGP");
         wishStatusLabel.setText(wish.getStatus());
         itemDescriptionLabel.setText(wish.getDescription());
-        showImage(wish.getImageUrl());
+        showImage(wish.getImageData());
 
         boolean revealed = wish.isRevealed();
         setShown(giftRevealedLabel, revealed);
@@ -63,13 +64,13 @@ public class ItemCardController {
         }
     }
 
-    private void showImage(String url) {
+    private void showImage(byte[] imageData) {
         wishImageView.setImage(null);
-        if (url != null && !url.isBlank()) {
+        if (imageData != null && imageData.length > 0) {
             try {
-                wishImageView.setImage(new Image(url, true));
+                wishImageView.setImage(new Image(new ByteArrayInputStream(imageData)));
             } catch (IllegalArgumentException ex) {
-                // invalid image url: the card is shown without an image
+                // invalid image data: the card is shown without an image
             }
         }
     }

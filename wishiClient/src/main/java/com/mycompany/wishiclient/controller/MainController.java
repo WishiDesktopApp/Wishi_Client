@@ -9,7 +9,8 @@ import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
 import javafx.application.Platform;
-
+import javafx.beans.binding.Bindings;
+import javafx.scene.image.ImageView;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -17,8 +18,15 @@ import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 
 public class MainController implements Initializable {
+
+    @FXML
+    private VBox sidebar;
+
+    @FXML
+    private ImageView brandLogoImageView;
 
     @FXML
     private Button navMyWishListButton;
@@ -69,6 +77,7 @@ public class MainController implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle rb) {
 
+        bindResponsiveLogo(brandLogoImageView, sidebar);
         instance = this;
         navButtons = List.of(
                 navMyWishListButton,
@@ -90,6 +99,13 @@ public class MainController implements Initializable {
         }
 
         showPage("my_wish_list", navMyWishListButton);
+    }
+
+    private void bindResponsiveLogo(ImageView logo, VBox container) {
+        var size = Bindings.max(56.0,
+                Bindings.min(112.0, container.widthProperty().multiply(0.48)));
+        logo.fitWidthProperty().bind(size);
+        logo.fitHeightProperty().bind(size);
     }
 
     // Load page inside contentPane
