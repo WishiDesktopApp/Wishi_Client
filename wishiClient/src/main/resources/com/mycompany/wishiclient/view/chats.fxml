@@ -17,7 +17,7 @@
     <HBox styleClass="chat-shell" VBox.vgrow="ALWAYS">
 
         <!-- ==================== LEFT CONVERSATIONS PANEL ==================== -->
-        <VBox minWidth="270.0" prefWidth="300.0" maxWidth="320.0" spacing="14.0" styleClass="chat-conversations-pane">
+        <VBox minWidth="240.0" prefWidth="280.0" maxWidth="300.0" spacing="14.0" styleClass="chat-conversations-pane">
             <padding>
                 <Insets bottom="18.0" left="18.0" right="18.0" top="20.0" />
             </padding>

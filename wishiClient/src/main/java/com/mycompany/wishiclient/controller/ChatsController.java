@@ -412,6 +412,13 @@ public class ChatsController {
     }
 
     private void showEmptyConversationsState() {
+        conversationsListBox.getChildren().clear();
+        Label emptyHint = new Label("No conversations yet.\nClick \"+ New Chat\" above to start.");
+        emptyHint.getStyleClass().add("chat-room-preview");
+        emptyHint.setWrapText(true);
+        emptyHint.setPadding(new Insets(12, 6, 12, 6));
+        conversationsListBox.getChildren().add(emptyHint);
+
         setComposerEnabled(false);
         chatHeaderTitleLabel.setText("No conversations yet");
         chatParticipantsLabel.setText("Click \"+ New Chat\" to message a friend or join a secret gift group.");

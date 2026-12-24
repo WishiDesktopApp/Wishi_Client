@@ -40,13 +40,13 @@
     <HBox fx:id="openWishFooterBox" alignment="CENTER_LEFT" spacing="8.0">
         <Label text="Price at time of adding" />
         <Region HBox.hgrow="ALWAYS" />
-        <Button fx:id="removeItemButton" onAction="#handleRemoveItem" text="Remove Item" />
+        <Button fx:id="removeItemButton" onAction="#handleRemoveItem" styleClass="btn-outline" text="Remove Item" />
     </HBox>
 
     <!-- Footer for a revealed gift (hidden by default) -->
     <HBox fx:id="revealedWishFooterBox" alignment="CENTER_LEFT" managed="false" spacing="8.0" visible="false">
         <Label fx:id="giftedByLabel" wrapText="true" />
         <Region HBox.hgrow="ALWAYS" />
-        <Button fx:id="watchRevealButton" onAction="#handleWatchReveal" text="Watch reveal" />
+        <Button fx:id="watchRevealButton" onAction="#handleWatchReveal" styleClass="btn-primary" text="Watch reveal" />
     </HBox>
 </VBox>

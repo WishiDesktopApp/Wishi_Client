@@ -1020,12 +1020,6 @@
 .wishlist-header-card {
     -fx-background-color: linear-gradient(to right, #FDF2F4 0%, #FFF7F0 55%, #FFF8E6 100%);
     -fx-border-color: #F3DDE2;
-/* ----------------------------------------------------------------------------
- * 11. CHATS & SECRET GROUPS VIEW (chats.fxml / SCR-07 & SCR-08)
- * ---------------------------------------------------------------------------- */
-.chat-shell {
-    -fx-background-color: #FFFFFF;
-    -fx-border-color: #E2E8F0;
     -fx-border-width: 1px;
     -fx-background-radius: 18px;
     -fx-border-radius: 18px;
@@ -1057,6 +1051,20 @@
     -fx-border-radius: 12px;
     -fx-background-radius: 12px;
     -fx-font-weight: 700;
+}
+
+/* ----------------------------------------------------------------------------
+ * 11. CHATS & SECRET GROUPS VIEW (chats.fxml / SCR-07 & SCR-08)
+ * ---------------------------------------------------------------------------- */
+.chat-shell {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E2E8F0;
+    -fx-border-width: 1px;
+    -fx-background-radius: 18px;
+    -fx-border-radius: 18px;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.04), 10, 0, 0, 2);
+}
+
 .chat-conversations-pane {
     -fx-background-color: #FFFFFF;
     -fx-border-color: transparent #E2E8F0 transparent transparent;

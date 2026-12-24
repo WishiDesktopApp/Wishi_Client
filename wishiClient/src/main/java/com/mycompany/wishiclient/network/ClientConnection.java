@@ -83,9 +83,9 @@ public final class ClientConnection {
     public static Response sendRequest(String action, Object payload) throws IOException {
         String normalizedAction = action != null ? action.trim().toUpperCase() : "";
         String payloadJson = payload != null ? JSONB.toJson(payload) : null;
-        String requestJson = JSONB.toJson(new Request(action, payloadJson));
+        String requestJson = JSONB.toJson(new Request(normalizedAction, payloadJson));
         String safePayloadJson = redactSensitiveFields(payloadJson);
-        System.out.println("Outgoing request: " + JSONB.toJson(new Request(action, safePayloadJson)));
+        System.out.println("Outgoing request: " + JSONB.toJson(new Request(normalizedAction, safePayloadJson)));
 
 
         try {
@@ -135,8 +135,21 @@ public final class ClientConnection {
             try {
                 String responseLine;
                 while ((responseLine = targetIn.readLine()) != null) {
-                    Response response = JSONB.fromJson(responseLine, Response.class);
-                    dispatchServerResponse(response);
+                    try {
+                        Response response = JSONB.fromJson(responseLine, Response.class);
+                        if (response == null) {
+                            System.out.println("Incoming response: " + responseLine);
+                        } else {
+                            String safeData = redactSensitiveFields(response.getData());
+                            System.out.println("Incoming response: action=" + response.getAction()
+                                    + ", success=" + response.isSuccess()
+                                    + ", message=" + response.getMessage()
+                                    + ", data=" + safeData);
+                        }
+                        dispatchServerResponse(response);
+                    } catch (RuntimeException ex) {
+                        System.err.println("Failed to parse server response: " + ex.getMessage());
+                    }
                 }
                 if (socket == targetSocket) {
                     failAllPending(new IOException("Server closed the connection."));
