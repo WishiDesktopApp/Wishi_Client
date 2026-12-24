@@ -10,9 +10,7 @@ import com.mycompany.wishiclient.network.Actions;
 import com.mycompany.wishiclient.network.ClientConnection;
 import com.mycompany.wishiclient.network.Response;
 import java.io.IOException;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
@@ -53,5 +51,10 @@ public class WishService {
         } catch (IOException ex) {
             throw new CompletionException(ex);
         }
+    }
+    
+    public CompletableFuture<String> removeWishAsync(int wishId) {
+        return CompletableFuture.supplyAsync(
+                () -> send(Actions.REMOVE_WISH, wishId).getMessage(), NETWORK_EXECUTOR);
     }
 }

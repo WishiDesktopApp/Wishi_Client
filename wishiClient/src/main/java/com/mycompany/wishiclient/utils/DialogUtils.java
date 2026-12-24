@@ -5,6 +5,7 @@
 package com.mycompany.wishiclient.utils;
 
 import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 
 /**
  *
@@ -26,6 +27,12 @@ public class DialogUtils {
         alert.setTitle(title);
         alert.setHeaderText(message);
         alert.showAndWait();
+    }
+     public static boolean showConfirmation(String title, String message) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle(title);
+        alert.setHeaderText(message);
+        return alert.showAndWait().filter(button -> button == ButtonType.OK).isPresent();
     }
     
 }

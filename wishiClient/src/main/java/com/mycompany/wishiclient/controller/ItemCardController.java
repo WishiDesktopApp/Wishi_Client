@@ -1,9 +1,11 @@
 package com.mycompany.wishiclient.controller;
 
 import com.mycompany.wishiclient.App;
+import com.mycompany.wishiclient.model.GiftState;
 import com.mycompany.wishiclient.model.WishCardData;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.util.function.Consumer;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -42,26 +44,26 @@ public class ItemCardController {
     private Label giftedByLabel;
     @FXML
     private Button watchRevealButton;
+     @FXML
+    private Label giftStatusLabel;
     
+    private static final String PREPARING_STYLE = "gift-badge-preparing";
+    private static final String READY_STYLE = "gift-badge-ready";
 
-    private WishCardData currentWish;
+    private WishCardData wish;
+    private Consumer<WishCardData> onRemove;
     
-    public void setData(WishCardData wish) {
-        this.currentWish = wish;
+    public void setData(WishCardData wish , Consumer<WishCardData> onRemove) {
+        this.wish = wish;
+        this.onRemove = onRemove;
         categoryLabel.setText(wish.getCategoryName());
         itemNameLabel.setText(wish.getItemName());
         itemPriceLabel.setText(wish.getPrice() + " EGP");
         wishStatusLabel.setText(wish.getStatus());
         itemDescriptionLabel.setText(wish.getDescription());
         showImage(wish.getImageData());
+        showGiftState(wish.giftState());
 
-        boolean revealed = wish.isRevealed();
-        setShown(giftRevealedLabel, revealed);
-        setShown(revealedWishFooterBox, revealed);
-        setShown(openWishFooterBox, !revealed);
-        if (revealed) {
-            giftedByLabel.setText("Gifted by " + wish.getGiftedBy());
-        }
     }
 
     private void showImage(byte[] imageData) {
@@ -83,11 +85,27 @@ public class ItemCardController {
     
     @FXML
     private void handleRemoveItem() {
-        // TODO
+        onRemove.accept(wish);
     }
 
     @FXML
     private void handleWatchReveal() {
         // TODO
+    }
+    
+    private void showGiftState(GiftState state) {
+        boolean ready = state == GiftState.READY;
+
+        setShown(giftStatusLabel, state != GiftState.NOT_STARTED);
+        giftStatusLabel.setText(ready ? "Your gift is ready now" : "Your gift is being prepared");
+        giftStatusLabel.getStyleClass().removeAll(PREPARING_STYLE, READY_STYLE);
+        giftStatusLabel.getStyleClass().add(ready ? READY_STYLE : PREPARING_STYLE);
+
+        setShown(openWishFooterBox, !ready);
+        setShown(revealedWishFooterBox, ready);
+        removeItemButton.setDisable(state != GiftState.NOT_STARTED);
+        if (ready) {
+            giftedByLabel.setText(wish.getGiftedBy());
+        }
     }
 }

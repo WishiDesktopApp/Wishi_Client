@@ -19,6 +19,7 @@ public class WishCardData {
     private byte[] imageData;
     private String categoryName;
     private String status;
+    private boolean contributed;
     private boolean revealed;   // true when the gift was revealed
     private String giftedBy;    // used only when revealed (for example "Omar Tarek & Salma Hassan")
 
@@ -109,5 +110,21 @@ public class WishCardData {
     public String getGiftedBy() {
         return giftedBy;
     }
+    
+    public void setContributed(boolean contributed) {
+        this.contributed = contributed;
+    }
+
+    public boolean isContributed() {
+        return contributed;
+    }
+
+    public GiftState giftState() {
+        if (revealed) {
+            return GiftState.READY;
+        }
+        return contributed ? GiftState.BEING_PREPARED : GiftState.NOT_STARTED;
+    }
+    
 
 }

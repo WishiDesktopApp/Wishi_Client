@@ -7,7 +7,6 @@
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
-<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
 <!-- Layout of ONE wish card. All values come from the DB later. -->
@@ -16,16 +15,17 @@
         <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
     </padding>
 
-    <!-- Item image -->
-    <StackPane alignment="CENTER" maxWidth="Infinity" prefHeight="160.0">
-        <ImageView fx:id="wishImageView" fitHeight="150.0" fitWidth="316.0" pickOnBounds="true" preserveRatio="true" />
-    </StackPane>
+    <!-- Gift status badge, top right (hidden until a friend contributes) -->
+    <HBox alignment="TOP_RIGHT">
+        <Label fx:id="giftStatusLabel" managed="false" visible="false" />
+    </HBox>
 
-    <!-- Category + "Gift revealed" badge (badge only for revealed gifts) -->
-    <HBox alignment="CENTER_LEFT" spacing="8.0">
+    <!-- Item image -->
+    <ImageView fx:id="wishImageView" fitHeight="150.0" fitWidth="316.0" pickOnBounds="true" preserveRatio="true" />
+
+    <!-- Category -->
+    <HBox alignment="CENTER_LEFT">
         <Label fx:id="categoryLabel" />
-        <Region HBox.hgrow="ALWAYS" />
-        <Label fx:id="giftRevealedLabel" managed="false" text="Gift revealed" visible="false" />
     </HBox>
 
     <Label fx:id="itemNameLabel" wrapText="true" />
@@ -40,13 +40,15 @@
     <HBox fx:id="openWishFooterBox" alignment="CENTER_LEFT" spacing="8.0">
         <Label text="Price at time of adding" />
         <Region HBox.hgrow="ALWAYS" />
-        <Button fx:id="removeItemButton" onAction="#handleRemoveItem" styleClass="btn-outline" text="Remove Item" />
+        <Button fx:id="removeItemButton" onAction="#handleRemoveItem" text="Remove Item" />
     </HBox>
 
     <!-- Footer for a revealed gift (hidden by default) -->
     <HBox fx:id="revealedWishFooterBox" alignment="CENTER_LEFT" managed="false" spacing="8.0" visible="false">
-        <Label fx:id="giftedByLabel" wrapText="true" />
-        <Region HBox.hgrow="ALWAYS" />
-        <Button fx:id="watchRevealButton" onAction="#handleWatchReveal" styleClass="btn-primary" text="Watch reveal" />
+        <VBox HBox.hgrow="ALWAYS">
+            <Label styleClass="friend-email" text="Gifted by" />
+            <Label fx:id="giftedByLabel" styleClass="friend-name" wrapText="true" />
+        </VBox>
+        <Button fx:id="watchRevealButton" minWidth="-Infinity" onAction="#handleWatchReveal" text="▶  Watch reveal" />
     </HBox>
 </VBox>

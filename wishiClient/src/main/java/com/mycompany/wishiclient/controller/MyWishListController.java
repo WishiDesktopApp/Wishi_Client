@@ -60,13 +60,11 @@ public class MyWishListController {
         FXMLLoader loader = new FXMLLoader(MyWishListController.class.getResource(CARD_FXML));
         Node card = loader.load();
         ItemCardController cardController = loader.getController();
-        cardController.setData(wish);
+        cardController.setData(wish , this::confirmAndRemove);
         return card;
     }
 
-    @FXML
-    private void handleEditList(ActionEvent event) {
-    }
+   
 
     @FXML
     private void handleAddFromCatalog(ActionEvent event) {
@@ -86,6 +84,27 @@ public class MyWishListController {
                     }
                 }));
 
+    }
+    
+     private void confirmAndRemove(WishCardData wish) {
+        boolean confirmed = DialogUtils.showConfirmation("Remove item",
+                "Remove \"" + wish.getItemName() + "\" from your wish list?");
+        if (confirmed) {
+            removeWish(wish);
+        }
+    }
+
+    private void removeWish(WishCardData wish) {
+        wishService.removeWishAsync(wish.getWishId())
+                .whenComplete((message, error) -> Platform.runLater(() -> {
+                    loadWishes(); // shows the latest state, also when the server refused
+                    if (error != null) {
+                        error.printStackTrace();
+                        DialogUtils.showError("Couldn't remove item", error.getCause().getMessage());
+                    } else {
+                        DialogUtils.showInfo("Wish list", message);
+                    }
+                }));
     }
 
     

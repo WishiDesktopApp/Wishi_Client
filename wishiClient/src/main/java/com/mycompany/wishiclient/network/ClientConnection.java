@@ -3,6 +3,8 @@ package com.mycompany.wishiclient.network;
 import com.mycompany.wishiclient.model.ChatMessageData;
 import jakarta.json.bind.Jsonb;
 import jakarta.json.bind.JsonbBuilder;
+import jakarta.json.bind.JsonbConfig;
+import jakarta.json.bind.config.BinaryDataStrategy;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -29,8 +31,12 @@ public final class ClientConnection {
 
     private static final int CONNECT_TIMEOUT_MS = 5000;
     private static final int REQUEST_TIMEOUT_SECONDS = 15;
-    private static final Jsonb JSONB = JsonbBuilder.create();
+   // private static final Jsonb JSONB = JsonbBuilder.create();
     private static final Object WRITE_LOCK = new Object();
+    
+    private static final Jsonb JSONB = JsonbBuilder.create(
+    new JsonbConfig().withBinaryDataStrategy(BinaryDataStrategy.BASE_64)
+);
 
     private static final Map<String, ConcurrentLinkedQueue<CompletableFuture<Response>>> pendingRequests =
             new ConcurrentHashMap<>();
