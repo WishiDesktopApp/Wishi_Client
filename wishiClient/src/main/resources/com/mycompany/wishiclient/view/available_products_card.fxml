@@ -6,6 +6,7 @@
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
 <!-- Layout of ONE product card. All values come from the DB later. -->
@@ -22,7 +23,9 @@
     </HBox>
 
     <!-- Product image -->
-    <ImageView fx:id="productImageView" fitHeight="110.0" fitWidth="216.0" pickOnBounds="true" preserveRatio="true" />
+    <StackPane alignment="CENTER" maxWidth="Infinity" prefHeight="140.0">
+        <ImageView fx:id="productImageView" fitHeight="130.0" fitWidth="216.0" pickOnBounds="true" preserveRatio="true" />
+    </StackPane>
 
     <Label fx:id="productNameLabel" styleClass="card-title" wrapText="true" />
     <Label fx:id="productDescriptionLabel" styleClass="friend-email" wrapText="true" VBox.vgrow="ALWAYS" />

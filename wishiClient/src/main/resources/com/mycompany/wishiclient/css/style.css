@@ -93,6 +93,41 @@
     -fx-padding: 8px 6px 2px 6px;
 }
 
+.sidebar-icon {
+    -fx-fill: transparent;
+    -fx-stroke: #3EC1C5;
+    -fx-stroke-width: 1.35px;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+
+.nav-button-active .sidebar-icon {
+    -fx-stroke: #3EC1C5;
+}
+
+.sidebar-icon-wishlist,
+.sidebar-icon-sign-out {
+    -fx-stroke: #E83C8C;
+}
+
+.sidebar-icon-catalog {
+    -fx-stroke: #3EC1C5;
+}
+
+.sidebar-icon-friends,
+.sidebar-icon-notifications {
+    -fx-stroke: #FF9A00;
+}
+
+.sidebar-icon-friend-wishes {
+    -fx-stroke: #FFD24D;
+}
+
+.sidebar-icon-chats,
+.sidebar-icon-profile {
+    -fx-stroke: #F7B6D2;
+}
+
 .nav-button {
     -fx-background-color: transparent;
     -fx-text-fill: #475569;

@@ -7,6 +7,7 @@
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
 <!-- Layout of ONE wish card. All values come from the DB later. -->
@@ -16,7 +17,9 @@
     </padding>
 
     <!-- Item image -->
-    <ImageView fx:id="wishImageView" fitHeight="150.0" fitWidth="316.0" pickOnBounds="true" preserveRatio="true" />
+    <StackPane alignment="CENTER" maxWidth="Infinity" prefHeight="160.0">
+        <ImageView fx:id="wishImageView" fitHeight="150.0" fitWidth="316.0" pickOnBounds="true" preserveRatio="true" />
+    </StackPane>
 
     <!-- Category + "Gift revealed" badge (badge only for revealed gifts) -->
     <HBox alignment="CENTER_LEFT" spacing="8.0">
