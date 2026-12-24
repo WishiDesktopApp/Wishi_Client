@@ -55,11 +55,18 @@
                 <Button fx:id="navFriendsWishListsButton" alignment="CENTER_LEFT" graphicTextGap="10.0" maxWidth="1.7976931348623157E308" onAction="#handleShowFriendsWishLists" styleClass="nav-button" text="Friends' Wish Lists">
                     <graphic><SVGPath content="M8 14C8 14 2 10 2 6.5C2 3.5 5.5 2.5 8 5C10.5 2.5 14 3.5 14 6.5C14 10 8 14 8 14Z" styleClass="sidebar-icon, sidebar-icon-friend-wishes" /></graphic>
                 </Button>
-
-                <Button fx:id="navChatsButton" alignment="CENTER_LEFT" graphicTextGap="10.0" maxWidth="1.7976931348623157E308" onAction="#handleShowChats" styleClass="nav-button" text="Chats &amp; Secret Groups">
-                    <graphic><SVGPath content="M2 3H14V11H7L3 14V11H2Z" styleClass="sidebar-icon, sidebar-icon-chats" /></graphic>
-                </Button>
-
+ <!-- Chats & Secret Groups + unread chats counter badge -->
+                    <StackPane>
+                        <Button fx:id="navChatsButton" alignment="CENTER_LEFT" graphicTextGap="10.0" maxWidth="1.7976931348623157E308" onAction="#handleShowChats"
+    			styleClass="nav-button" text="Chats &amp; Secret Groups">
+                            <graphic><SVGPath content="M2 3H14V11H7L3 14V11H2Z" styleClass="sidebar-icon, sidebar-icon-chats" /></graphic>
+                        </Button>
+    			<Label fx:id="chatsBadgeLabel" managed="false" mouseTransparent="true" styleClass="badge-yellow" visible="false" StackPane.alignment="CENTER_RIGHT">
+                            <StackPane.margin>
+    				<Insets right="10.0" />
+                            </StackPane.margin>
+    			</Label>
+                    </StackPane>
                 <!-- Notifications + counter badge -->
                 <StackPane>
                     <Button fx:id="navNotificationsButton" alignment="CENTER_LEFT" graphicTextGap="10.0" maxWidth="1.7976931348623157E308" onAction="#handleShowNotifications" styleClass="nav-button" text="Notifications">

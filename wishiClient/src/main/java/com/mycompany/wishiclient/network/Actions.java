@@ -1,16 +1,11 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.wishiclient.network;
 
-/**
- *
- * @author mohme
- */
 public class Actions {
-    
+
     public static final String GET_MY_WISH = "GET_MY_WISH";
+    public static final String LOGIN = "LOGIN";
+    public static final String REGISTER = "REGISTER";
+    public static final String GET_RANDOM_WISH = "GET_RANDOM_WISH";
     public static final String GET_CATALOG = "GET_CATALOG";
     public static final String SEND_FRIEND_REQUEST = "SEND_FRIEND_REQUEST";
     public static final String GET_RECEIVED_REQUESTS = "GET_RECEIVED_REQUESTS";
@@ -24,6 +19,16 @@ public class Actions {
     public static final String REMOVE_WISH = "REMOVE_WISH";
 
 
-    private Actions() {}
-    
+    public static final String GET_MY_CHAT_ROOMS = "GET_MY_CHAT_ROOMS";
+    public static final String OPEN_DIRECT_CHAT = "OPEN_DIRECT_CHAT";
+    public static final String OPEN_WISH_CHAT = "OPEN_WISH_CHAT";
+    public static final String GET_CHAT_MESSAGES = "GET_CHAT_MESSAGES";
+    public static final String SEND_CHAT_MESSAGE = "SEND_CHAT_MESSAGE";
+    public static final String MARK_CHAT_READ = "MARK_CHAT_READ";
+    public static final String GET_UNREAD_CHAT_COUNT = "GET_UNREAD_CHAT_COUNT";
+    public static final String GET_CHAT_TARGETS = "GET_CHAT_TARGETS";
+    public static final String NEW_CHAT_MESSAGE = "NEW_CHAT_MESSAGE";
+
+    private Actions() {
+    }
 }

@@ -1,8 +1,11 @@
 package com.mycompany.wishiclient.controller;
 
 import com.mycompany.wishiclient.App;
+import com.mycompany.wishiclient.model.ChatMessageData;
 import com.mycompany.wishiclient.model.User;
+import com.mycompany.wishiclient.network.Actions;
 import com.mycompany.wishiclient.network.ClientConnection;
+import com.mycompany.wishiclient.network.Response;
 import com.mycompany.wishiclient.network.Session;
 import java.io.IOException;
 import java.net.URL;
@@ -11,6 +14,7 @@ import java.util.ResourceBundle;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.scene.image.ImageView;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -51,6 +55,8 @@ public class MainController implements Initializable {
 
     @FXML
     private Label notificationsBadgeLabel;
+    @FXML
+    private Label chatsBadgeLabel;
 
     @FXML
     private Button navMyProfileButton;
@@ -73,6 +79,7 @@ public class MainController implements Initializable {
     private List<Button> navButtons;
 
     private static MainController instance;
+    private ChatsController activeChatsController;
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -99,6 +106,9 @@ public class MainController implements Initializable {
         }
 
         showPage("my_wish_list", navMyWishListButton);
+        ClientConnection.setChatMessageListener(
+                message -> Platform.runLater(() -> handleIncomingChatPush(message)));
+        refreshUnreadChatsCountAsync();
     }
 
     private void bindResponsiveLogo(ImageView logo, VBox container) {
@@ -118,6 +128,10 @@ public class MainController implements Initializable {
                             + page + ".fxml"));
 
             Parent view = loader.load();
+            Object loadedController = loader.getController();
+            activeChatsController = loadedController instanceof ChatsController
+                    ? (ChatsController) loadedController
+                    : null;
 
             contentPane.getChildren().setAll(view);
 
@@ -169,6 +183,52 @@ public class MainController implements Initializable {
 
     @FXML
     private void handleShowChats() {
+        showPage("chats", navChatsButton);
+    }
+
+    public void updateChatsBadge(int unreadCount) {
+        if (chatsBadgeLabel == null) {
+            return;
+        }
+        if (unreadCount > 0) {
+            chatsBadgeLabel.setText(String.valueOf(unreadCount));
+            chatsBadgeLabel.setVisible(true);
+            chatsBadgeLabel.setManaged(true);
+        } else {
+            chatsBadgeLabel.setVisible(false);
+            chatsBadgeLabel.setManaged(false);
+        }
+    }
+
+    public static void refreshChatsBadge(int unreadCount) {
+        if (instance != null) {
+            instance.updateChatsBadge(unreadCount);
+        }
+    }
+
+    private void handleIncomingChatPush(ChatMessageData message) {
+        if (activeChatsController != null) {
+            activeChatsController.onIncomingPushMessage(message);
+        } else {
+            refreshUnreadChatsCountAsync();
+        }
+    }
+
+    public void refreshUnreadChatsCountAsync() {
+        Thread thread = new Thread(() -> {
+            try {
+                Response response = ClientConnection.sendRequest(Actions.GET_UNREAD_CHAT_COUNT, null);
+                if (response != null && response.isSuccess()) {
+                    Integer count = ClientConnection.fromJson(response.getData(), Integer.class);
+                    int unread = count != null ? count : 0;
+                    Platform.runLater(() -> updateChatsBadge(unread));
+                }
+            } catch (IOException ignored) {
+                // Keep UI usable if server is temporarily unreachable
+            }
+        }, "unread-chat-count-thread");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     @FXML
@@ -183,6 +243,8 @@ public class MainController implements Initializable {
 
     @FXML
     private void handleSignOut() {
+        ClientConnection.setChatMessageListener(null);
+        activeChatsController = null;
         Session.clear();
         ClientConnection.close();
         try {

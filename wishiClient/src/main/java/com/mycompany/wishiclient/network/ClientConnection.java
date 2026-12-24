@@ -1,5 +1,6 @@
 package com.mycompany.wishiclient.network;
 
+import com.mycompany.wishiclient.model.ChatMessageData;
 import jakarta.json.bind.Jsonb;
 import jakarta.json.bind.JsonbBuilder;
 import java.io.BufferedReader;
@@ -11,95 +12,206 @@ import java.lang.reflect.Type;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.function.Consumer;
 
 /**
- * Manages the client TCP socket connection and JSON-B request/response
- * exchange.
+ * Manages the single client TCP socket connection, async response matching by Response.action,
+ * and live server push delivery.
  */
 public final class ClientConnection {
 
     private static final int CONNECT_TIMEOUT_MS = 5000;
+    private static final int REQUEST_TIMEOUT_SECONDS = 15;
     private static final Jsonb JSONB = JsonbBuilder.create();
+    private static final Object WRITE_LOCK = new Object();
 
-    private static Socket socket;
+    private static final Map<String, ConcurrentLinkedQueue<CompletableFuture<Response>>> pendingRequests =
+            new ConcurrentHashMap<>();
+
+    private static volatile Socket socket;
     private static BufferedReader in;
     private static PrintWriter out;
     private static String connectedEndpoint;
+    private static volatile Consumer<ChatMessageData> chatMessageListener;
 
     private ClientConnection() {
     }
 
-    public static synchronized void connect() throws IOException {
-        String targetEndpoint = ServerConfig.getEndpoint();
-        if (isConnected() && targetEndpoint.equals(connectedEndpoint)) {
-            return;
-        }
+    public static void setChatMessageListener(Consumer<ChatMessageData> listener) {
+        chatMessageListener = listener;
+    }
 
-        close();
-        Socket newSocket = new Socket();
-        try {
-            newSocket.connect(
-                    new InetSocketAddress(ServerConfig.getServerIp(), ServerConfig.getServerPort()),
-                    CONNECT_TIMEOUT_MS);
-            out = new PrintWriter(
-                    new OutputStreamWriter(newSocket.getOutputStream(), StandardCharsets.UTF_8),
-                    true);
-            in = new BufferedReader(
-                    new InputStreamReader(newSocket.getInputStream(), StandardCharsets.UTF_8));
-            socket = newSocket;
-            connectedEndpoint = targetEndpoint;
-        } catch (IOException ex) {
-            try {
-                newSocket.close();
-            } catch (IOException ignored) {
+    public static void connect() throws IOException {
+        synchronized (WRITE_LOCK) {
+            String targetEndpoint = ServerConfig.getEndpoint();
+            if (isConnected() && targetEndpoint.equals(connectedEndpoint)) {
+                return;
             }
+
             close();
-            throw ex;
+            Socket newSocket = new Socket();
+            try {
+                newSocket.connect(
+                        new InetSocketAddress(ServerConfig.getServerIp(), ServerConfig.getServerPort()),
+                        CONNECT_TIMEOUT_MS);
+                out = new PrintWriter(
+                        new OutputStreamWriter(newSocket.getOutputStream(), StandardCharsets.UTF_8),
+                        true);
+                in = new BufferedReader(
+                        new InputStreamReader(newSocket.getInputStream(), StandardCharsets.UTF_8));
+                socket = newSocket;
+                connectedEndpoint = targetEndpoint;
+                startReaderThread(newSocket, in);
+            } catch (IOException ex) {
+                try {
+                    newSocket.close();
+                } catch (IOException ignored) {
+                }
+                close();
+                throw ex;
+            }
         }
     }
 
-    public static synchronized Response sendRequest(String action, Object payload) throws IOException {
+    public static Response sendRequest(String action, Object payload) throws IOException {
+        String normalizedAction = action != null ? action.trim().toUpperCase() : "";
         String payloadJson = payload != null ? JSONB.toJson(payload) : null;
         String requestJson = JSONB.toJson(new Request(action, payloadJson));
         String safePayloadJson = redactSensitiveFields(payloadJson);
         System.out.println("Outgoing request: " + JSONB.toJson(new Request(action, safePayloadJson)));
 
+
         try {
-            return sendRaw(requestJson);
+            return sendRaw(normalizedAction, requestJson);
         } catch (IOException firstFailure) {
             // Reconnect once in case the server restarted or the previous socket dropped
             close();
-            return sendRaw(requestJson);
+            return sendRaw(normalizedAction, requestJson);
         }
     }
 
-    private static Response sendRaw(String requestJson) throws IOException {
-        connect();
-        out.println(requestJson);
-        if (out.checkError()) {
-            throw new IOException("Failed to send request to server.");
+    private static Response sendRaw(String normalizedAction, String requestJson) throws IOException {
+        CompletableFuture<Response> future = new CompletableFuture<>();
+        synchronized (WRITE_LOCK) {
+            connect();
+            pendingRequests
+                    .computeIfAbsent(normalizedAction, k -> new ConcurrentLinkedQueue<>())
+                    .add(future);
+
+            out.println(requestJson);
+            if (out.checkError()) {
+                removePendingFuture(normalizedAction, future);
+                throw new IOException("Failed to send request to server.");
+            }
         }
 
-        String responseLine = in.readLine();
-        if (responseLine == null) {
-            throw new IOException("Server closed the connection.");
+        try {
+            return future.get(REQUEST_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        } catch (InterruptedException ex) {
+            removePendingFuture(normalizedAction, future);
+            Thread.currentThread().interrupt();
+            throw new IOException("Interrupted while waiting for server response.", ex);
+        } catch (TimeoutException ex) {
+            removePendingFuture(normalizedAction, future);
+            throw new IOException("Timed out waiting for server response to " + normalizedAction, ex);
+        } catch (ExecutionException ex) {
+            removePendingFuture(normalizedAction, future);
+            if (ex.getCause() instanceof IOException) {
+                throw (IOException) ex.getCause();
+            }
+            throw new IOException("Request failed: " + ex.getMessage(), ex.getCause());
         }
-        Response response = JSONB.fromJson(responseLine, Response.class);
+    }
+
+    private static void startReaderThread(Socket targetSocket, BufferedReader targetIn) {
+        Thread readerThread = new Thread(() -> {
+            try {
+                String responseLine;
+                while ((responseLine = targetIn.readLine()) != null) {
+                    Response response = JSONB.fromJson(responseLine, Response.class);
+                    dispatchServerResponse(response);
+                }
+                if (socket == targetSocket) {
+                    failAllPending(new IOException("Server closed the connection."));
+                }
+            } catch (IOException ex) {
+                if (socket == targetSocket) {
+                    failAllPending(new IOException("Connection to server lost.", ex));
+                }
+            }
+        }, "client-socket-reader");
+        readerThread.setDaemon(true);
+        readerThread.start();
+    }
+
+    private static void dispatchServerResponse(Response response) {
         if (response == null) {
-            System.out.println("Incoming response: " + responseLine);
-        } else {
-            String safeData = redactSensitiveFields(response.getData());
-            System.out.println("Incoming response: success=" + response.isSuccess()
-                    + ", message=" + response.getMessage()
-                    + ", data=" + safeData);
+            return;
         }
-        return response;
+        String respAction = response.getAction() != null
+                ? response.getAction().trim().toUpperCase()
+                : null;
+
+        if (Actions.NEW_CHAT_MESSAGE.equals(respAction)) {
+            ChatMessageData pushedMsg = fromJson(response.getData(), ChatMessageData.class);
+            Consumer<ChatMessageData> listener = chatMessageListener;
+            if (pushedMsg != null && listener != null) {
+                listener.accept(pushedMsg);
+            }
+            return;
+        }
+
+        CompletableFuture<Response> pending = null;
+        if (respAction != null) {
+            ConcurrentLinkedQueue<CompletableFuture<Response>> queue = pendingRequests.get(respAction);
+            if (queue != null) {
+                pending = queue.poll();
+            }
+        }
+        if (pending == null) {
+            pending = pollFirstAnyPending();
+        }
+        if (pending != null) {
+            pending.complete(response);
+        }
     }
 
+    private static CompletableFuture<Response> pollFirstAnyPending() {
+        for (ConcurrentLinkedQueue<CompletableFuture<Response>> queue : pendingRequests.values()) {
+            CompletableFuture<Response> future = queue.poll();
+            if (future != null) {
+                return future;
+            }
+        }
+        return null;
+    }
+
+    private static void removePendingFuture(String action, CompletableFuture<Response> future) {
+        ConcurrentLinkedQueue<CompletableFuture<Response>> queue = pendingRequests.get(action);
+        if (queue != null) {
+            queue.remove(future);
+        }
+    }
+
+    private static void failAllPending(Throwable cause) {
+        for (ConcurrentLinkedQueue<CompletableFuture<Response>> queue : pendingRequests.values()) {
+            CompletableFuture<Response> future;
+            while ((future = queue.poll()) != null) {
+                future.completeExceptionally(cause);
+            }
+        }
+    }
     private static String redactSensitiveFields(String json) {
         return json == null ? null : json.replaceAll(
-                "(?i)(\"(?:password|token|secret)\"\\s*:\\s*\")(?:\\\\.|[^\"\\\\])*(\")",
-                "$1[REDACTED]$2");
+            "(?i)(\"(?:password|token|secret)\"\\s*:\\s*\")(?:\\\\.|[^\"\\\\])*(\")",
+            "$1[REDACTED]$2");
     }
 
     public static <T> T fromJson(String json, Class<T> type) {
@@ -116,29 +228,33 @@ public final class ClientConnection {
         return JSONB.fromJson(json, type);
     }
 
-    public static synchronized boolean isConnected() {
-        return socket != null && socket.isConnected() && !socket.isClosed();
+    public static boolean isConnected() {
+        Socket current = socket;
+        return current != null && current.isConnected() && !current.isClosed();
     }
 
-    public static synchronized void close() {
-        connectedEndpoint = null;
-        try {
-            if (in != null) {
-                in.close();
+    public static void close() {
+        synchronized (WRITE_LOCK) {
+            connectedEndpoint = null;
+            failAllPending(new IOException("Client connection closed."));
+            try {
+                if (in != null) {
+                    in.close();
+                }
+            } catch (IOException ignored) {
             }
-        } catch (IOException ignored) {
-        }
-        in = null;
-        if (out != null) {
-            out.close();
-        }
-        out = null;
-        try {
-            if (socket != null && !socket.isClosed()) {
-                socket.close();
+            in = null;
+            if (out != null) {
+                out.close();
             }
-        } catch (IOException ignored) {
+            out = null;
+            try {
+                if (socket != null && !socket.isClosed()) {
+                    socket.close();
+                }
+            } catch (IOException ignored) {
+            }
+            socket = null;
         }
-        socket = null;
     }
 }
