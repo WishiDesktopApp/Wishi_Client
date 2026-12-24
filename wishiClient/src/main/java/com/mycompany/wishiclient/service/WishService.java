@@ -8,6 +8,7 @@ import com.mycompany.wishiclient.model.Item;
 import com.mycompany.wishiclient.model.WishCardData;
 import com.mycompany.wishiclient.network.Actions;
 import com.mycompany.wishiclient.network.ClientConnection;
+import com.mycompany.wishiclient.network.Request;
 import com.mycompany.wishiclient.network.Response;
 import java.io.IOException;
 import java.util.Arrays;
@@ -54,4 +55,20 @@ public class WishService {
             throw new CompletionException(ex);
         }
     }
+
+    public CompletableFuture<List<WishCardData>> loadFriendWishesAsync(int friendId) {
+
+    return CompletableFuture.supplyAsync(() -> {
+
+        Response response = send(Actions.GET_FRIEND_WISHES, friendId);
+
+        WishCardData[] wishes = ClientConnection.fromJson(
+                response.getData(),
+                WishCardData[].class
+        );
+
+        return wishes == null ? List.<WishCardData>of() : List.of(wishes);
+
+    }, NETWORK_EXECUTOR);
+}
 }

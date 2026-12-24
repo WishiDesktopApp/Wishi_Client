@@ -64,6 +64,13 @@ public class ItemCardController {
         }
     }
 
+    public void setReadOnly(boolean readOnly) {
+        if (readOnly) {
+            setShown(openWishFooterBox, false);
+            setShown(revealedWishFooterBox, false);
+        }
+    }
+
     private void showImage(byte[] imageData) {
         wishImageView.setImage(null);
         if (imageData != null && imageData.length > 0) {
