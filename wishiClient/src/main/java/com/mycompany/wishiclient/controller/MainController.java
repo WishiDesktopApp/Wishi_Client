@@ -2,14 +2,18 @@
 package com.mycompany.wishiclient.controller;
 
 import com.mycompany.wishiclient.App;
+import com.mycompany.wishiclient.model.ChatMessageData;
 import com.mycompany.wishiclient.model.User;
+import com.mycompany.wishiclient.network.Actions;
 import com.mycompany.wishiclient.network.ClientConnection;
+import com.mycompany.wishiclient.network.Response;
 import com.mycompany.wishiclient.network.Session;
 import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
 
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
@@ -67,6 +71,7 @@ public class MainController implements Initializable {
     private List<Button> navButtons;
 
     private static MainController instance;
+    private ChatsController activeChatsController;
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -92,6 +97,9 @@ public class MainController implements Initializable {
         }
 
         showPage("my_wish_list", navMyWishListButton);
+        ClientConnection.setChatMessageListener(
+                message -> Platform.runLater(() -> handleIncomingChatPush(message)));
+        refreshUnreadChatsCountAsync();
     }
 
     // Load page inside contentPane
@@ -104,6 +112,10 @@ public class MainController implements Initializable {
                                     + page + ".fxml"));
 
             Parent view = loader.load();
+            Object loadedController = loader.getController();
+            activeChatsController = loadedController instanceof ChatsController
+                    ? (ChatsController) loadedController
+                    : null;
 
             contentPane.getChildren().setAll(view);
 
@@ -177,6 +189,31 @@ public class MainController implements Initializable {
         }
     }
 
+    private void handleIncomingChatPush(ChatMessageData message) {
+        if (activeChatsController != null) {
+            activeChatsController.onIncomingPushMessage(message);
+        } else {
+            refreshUnreadChatsCountAsync();
+        }
+    }
+
+    public void refreshUnreadChatsCountAsync() {
+        Thread thread = new Thread(() -> {
+            try {
+                Response response = ClientConnection.sendRequest(Actions.GET_UNREAD_CHAT_COUNT, null);
+                if (response != null && response.isSuccess()) {
+                    Integer count = ClientConnection.fromJson(response.getData(), Integer.class);
+                    int unread = count != null ? count : 0;
+                    Platform.runLater(() -> updateChatsBadge(unread));
+                }
+            } catch (IOException ignored) {
+                // Keep UI usable if server is temporarily unreachable
+            }
+        }, "unread-chat-count-thread");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
     @FXML
     private void handleShowNotifications() {
         showPage("notification" , navNotificationsButton);
@@ -189,6 +226,8 @@ public class MainController implements Initializable {
 
     @FXML
     private void handleSignOut() {
+        ClientConnection.setChatMessageListener(null);
+        activeChatsController = null;
         Session.clear();
         ClientConnection.close();
         try {

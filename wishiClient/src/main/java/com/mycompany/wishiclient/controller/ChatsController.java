@@ -1,21 +1,26 @@
 package com.mycompany.wishiclient.controller;
 
 import com.mycompany.wishiclient.model.ChatMessageData;
+import com.mycompany.wishiclient.model.ChatRequestData;
 import com.mycompany.wishiclient.model.ChatRoomSummary;
+import com.mycompany.wishiclient.model.ChatTargetsData;
 import com.mycompany.wishiclient.model.User;
+import com.mycompany.wishiclient.network.Actions;
+import com.mycompany.wishiclient.network.ClientConnection;
+import com.mycompany.wishiclient.network.Response;
 import com.mycompany.wishiclient.network.Session;
-import java.time.LocalDateTime;
+import java.io.IOException;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ChoiceDialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
@@ -25,8 +30,8 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 /**
- * Controller for the Chats & Secret Groups view (SCR-07 & SCR-08).
- * Currently initialized with GUI preview conversations until Step 3 wires live socket sync.
+ * Controller for the Chats & Secret Groups view (SCR-07 & SCR-08),
+ * connected to live server requests and real-time NEW_CHAT_MESSAGE pushes.
  */
 public class ChatsController {
 
@@ -56,21 +61,36 @@ public class ChatsController {
     private Button sendMessageButton;
 
     private final List<ChatRoomSummary> rooms = new ArrayList<>();
-    private final Map<Integer, List<ChatMessageData>> previewMessages = new LinkedHashMap<>();
     private ChatRoomSummary activeRoom;
 
     @FXML
     private void initialize() {
-        loadPreviewConversations();
+        setComposerEnabled(false);
+        loadRoomsAsync(true);
     }
 
     @FXML
     private void handleNewChat() {
-        Alert info = new Alert(Alert.AlertType.INFORMATION);
-        info.setTitle("New Conversation");
-        info.setHeaderText("Start a Private or Secret Wish Chat");
-        info.setContentText("Friend and contributed-wish target selection will connect to the server in Step 3.");
-        info.showAndWait();
+        newChatButton.setDisable(true);
+        runAsync("chat-targets-thread", () -> {
+            try {
+                Response response = ClientConnection.sendRequest(Actions.GET_CHAT_TARGETS, null);
+                Platform.runLater(() -> {
+                    newChatButton.setDisable(false);
+                    if (response == null || !response.isSuccess()) {
+                        showError(response != null ? response.getMessage() : "Failed to load chat targets.");
+                        return;
+                    }
+                    ChatTargetsData targets = ClientConnection.fromJson(response.getData(), ChatTargetsData.class);
+                    showNewChatPicker(targets);
+                });
+            } catch (IOException ex) {
+                Platform.runLater(() -> {
+                    newChatButton.setDisable(false);
+                    showError("Could not reach server: " + ex.getMessage());
+                });
+            }
+        });
     }
 
     @FXML
@@ -83,21 +103,148 @@ public class ChatsController {
             return;
         }
 
-        ChatMessageData newMsg = new ChatMessageData(
-                activeRoom.getRoomId(),
-                previewMessages.getOrDefault(activeRoom.getRoomId(), List.of()).size() + 1,
-                resolveCurrentUserId(),
-                resolveCurrentUserName(),
-                text,
-                LocalDateTime.now()
-        );
-
-        previewMessages.computeIfAbsent(activeRoom.getRoomId(), k -> new ArrayList<>()).add(newMsg);
-        activeRoom.setLastMessage(text);
+        int targetRoomId = activeRoom.getRoomId();
+        sendMessageButton.setDisable(true);
         messageInputField.clear();
 
-        appendMessageBubble(newMsg);
-        renderRoomList(rooms);
+        runAsync("send-chat-thread", () -> {
+            try {
+                ChatRequestData payload = new ChatRequestData(0, 0, targetRoomId, text);
+                Response response = ClientConnection.sendRequest(Actions.SEND_CHAT_MESSAGE, payload);
+                Platform.runLater(() -> {
+                    sendMessageButton.setDisable(false);
+                    if (response == null || !response.isSuccess()) {
+                        messageInputField.setText(text);
+                        showError(response != null ? response.getMessage() : "Could not send message.");
+                        return;
+                    }
+                    ChatMessageData sentMsg = ClientConnection.fromJson(response.getData(), ChatMessageData.class);
+                    if (sentMsg != null && activeRoom != null && activeRoom.getRoomId() == sentMsg.getRoomId()) {
+                        appendMessageBubble(sentMsg);
+                        activeRoom.setLastMessage(sentMsg.getContent());
+                        renderRoomList(rooms);
+                    }
+                });
+            } catch (IOException ex) {
+                Platform.runLater(() -> {
+                    sendMessageButton.setDisable(false);
+                    messageInputField.setText(text);
+                    showError("Failed to send message: " + ex.getMessage());
+                });
+            }
+        });
+    }
+
+    public void onIncomingPushMessage(ChatMessageData message) {
+        if (message == null) {
+            return;
+        }
+        if (activeRoom != null && activeRoom.getRoomId() == message.getRoomId()) {
+            appendMessageBubble(message);
+            activeRoom.setLastMessage(message.getContent());
+            activeRoom.setUnreadCount(0);
+            renderRoomList(rooms);
+            markRoomAsReadAsync(message.getRoomId());
+        } else {
+            loadRoomsAsync(false);
+        }
+    }
+
+    private void loadRoomsAsync(boolean selectFirstIfNone) {
+        runAsync("load-rooms-thread", () -> {
+            try {
+                Response response = ClientConnection.sendRequest(Actions.GET_MY_CHAT_ROOMS, null);
+                Platform.runLater(() -> {
+                    if (response == null || !response.isSuccess()) {
+                        showError(response != null ? response.getMessage() : "Could not load conversations.");
+                        return;
+                    }
+                    ChatRoomSummary[] array = ClientConnection.fromJson(response.getData(), ChatRoomSummary[].class);
+                    rooms.clear();
+                    if (array != null) {
+                        rooms.addAll(Arrays.asList(array));
+                    }
+
+                    if (activeRoom != null) {
+                        activeRoom = findRoomById(activeRoom.getRoomId());
+                    }
+
+                    renderRoomList(rooms);
+
+                    if (selectFirstIfNone && activeRoom == null && !rooms.isEmpty()) {
+                        selectRoom(rooms.get(0));
+                    } else if (rooms.isEmpty()) {
+                        showEmptyConversationsState();
+                    }
+                });
+            } catch (IOException ex) {
+                Platform.runLater(() -> showError("Could not load conversations: " + ex.getMessage()));
+            }
+        });
+    }
+
+    private void showNewChatPicker(ChatTargetsData targets) {
+        List<ChatTargetOption> options = new ArrayList<>();
+        if (targets != null && targets.getFriends() != null) {
+            for (User friend : targets.getFriends()) {
+                options.add(new ChatTargetOption(
+                        true,
+                        friend.getUserId(),
+                        0,
+                        "Private Chat • " + friend.getName()));
+            }
+        }
+        if (targets != null && targets.getContributedWishes() != null) {
+            for (ChatRoomSummary wish : targets.getContributedWishes()) {
+                int wishId = wish.getWishId() != null ? wish.getWishId() : 0;
+                options.add(new ChatTargetOption(
+                        false,
+                        0,
+                        wishId,
+                        "Secret Gift • Gift for " + wish.getOwnerName() + ": " + wish.getTitle()));
+            }
+        }
+
+        if (options.isEmpty()) {
+            Alert info = new Alert(Alert.AlertType.INFORMATION);
+            info.setTitle("No Chat Targets");
+            info.setHeaderText("Nothing available to open yet");
+            info.setContentText("Accept a friend request for private chat, or contribute to a friend's wish for a secret gift group.");
+            info.showAndWait();
+            return;
+        }
+
+        ChoiceDialog<ChatTargetOption> dialog = new ChoiceDialog<>(options.get(0), options);
+        dialog.setTitle("New Conversation");
+        dialog.setHeaderText("Choose a friend or a contributed wish gift group");
+        dialog.setContentText("Chat with:");
+        dialog.showAndWait().ifPresent(this::openTargetChat);
+    }
+
+    private void openTargetChat(ChatTargetOption option) {
+        String action = option.isDirect ? Actions.OPEN_DIRECT_CHAT : Actions.OPEN_WISH_CHAT;
+        ChatRequestData payload = option.isDirect
+                ? new ChatRequestData(option.targetUserId, 0, 0, null)
+                : new ChatRequestData(0, option.wishId, 0, null);
+
+        runAsync("open-chat-thread", () -> {
+            try {
+                Response response = ClientConnection.sendRequest(action, payload);
+                Platform.runLater(() -> {
+                    if (response == null || !response.isSuccess()) {
+                        showError(response != null ? response.getMessage() : "Could not open chat.");
+                        return;
+                    }
+                    ChatRoomSummary openedRoom = ClientConnection.fromJson(response.getData(), ChatRoomSummary.class);
+                    if (openedRoom != null) {
+                        upsertRoom(openedRoom);
+                        selectRoom(openedRoom);
+                    }
+                });
+            } catch (IOException ex) {
+                Platform.runLater(() -> showError("Could not open chat: " + ex.getMessage()));
+            }
+        });
     }
 
     public void renderRoomList(List<ChatRoomSummary> roomList) {
@@ -155,6 +302,7 @@ public class ChatsController {
     public void selectRoom(ChatRoomSummary room) {
         this.activeRoom = room;
         room.setUnreadCount(0);
+        setComposerEnabled(true);
 
         boolean isSecret = ROOM_WISH_GROUP.equals(room.getRoomType());
         chatHeaderTitleLabel.setText(isSecret
@@ -176,7 +324,40 @@ public class ChatsController {
         }
 
         renderRoomList(rooms);
-        renderMessages(previewMessages.getOrDefault(room.getRoomId(), List.of()));
+        loadMessagesAsync(room.getRoomId());
+    }
+
+    private void loadMessagesAsync(int roomId) {
+        messagesContainer.getChildren().clear();
+        runAsync("load-messages-thread", () -> {
+            try {
+                ChatRequestData payload = new ChatRequestData(0, 0, roomId, null);
+                Response response = ClientConnection.sendRequest(Actions.GET_CHAT_MESSAGES, payload);
+                Platform.runLater(() -> {
+                    if (activeRoom == null || activeRoom.getRoomId() != roomId) {
+                        return;
+                    }
+                    if (response == null || !response.isSuccess()) {
+                        showError(response != null ? response.getMessage() : "Could not load chat history.");
+                        return;
+                    }
+                    ChatMessageData[] array = ClientConnection.fromJson(response.getData(), ChatMessageData[].class);
+                    List<ChatMessageData> loaded = array != null ? Arrays.asList(array) : List.of();
+                    renderMessages(loaded);
+                });
+            } catch (IOException ex) {
+                Platform.runLater(() -> showError("Could not load messages: " + ex.getMessage()));
+            }
+        });
+    }
+
+    private void markRoomAsReadAsync(int roomId) {
+        runAsync("mark-read-thread", () -> {
+            try {
+                ClientConnection.sendRequest(Actions.MARK_CHAT_READ, new ChatRequestData(0, 0, roomId, null));
+            } catch (IOException ignored) {
+            }
+        });
     }
 
     public void renderMessages(List<ChatMessageData> messages) {
@@ -211,6 +392,39 @@ public class ChatsController {
         Platform.runLater(() -> messagesScrollPane.setVvalue(1.0));
     }
 
+    private void upsertRoom(ChatRoomSummary updatedRoom) {
+        for (int i = 0; i < rooms.size(); i++) {
+            if (rooms.get(i).getRoomId() == updatedRoom.getRoomId()) {
+                rooms.set(i, updatedRoom);
+                return;
+            }
+        }
+        rooms.add(0, updatedRoom);
+    }
+
+    private ChatRoomSummary findRoomById(int roomId) {
+        for (ChatRoomSummary room : rooms) {
+            if (room.getRoomId() == roomId) {
+                return room;
+            }
+        }
+        return null;
+    }
+
+    private void showEmptyConversationsState() {
+        setComposerEnabled(false);
+        chatHeaderTitleLabel.setText("No conversations yet");
+        chatParticipantsLabel.setText("Click \"+ New Chat\" to message a friend or join a secret gift group.");
+        secretModeBanner.setVisible(false);
+        secretModeBanner.setManaged(false);
+        messagesContainer.getChildren().clear();
+    }
+
+    private void setComposerEnabled(boolean enabled) {
+        messageInputField.setDisable(!enabled);
+        sendMessageButton.setDisable(!enabled);
+    }
+
     private void updateSidebarUnreadBadge() {
         int unreadRooms = 0;
         for (ChatRoomSummary room : rooms) {
@@ -223,78 +437,39 @@ public class ChatsController {
 
     private int resolveCurrentUserId() {
         User currentUser = Session.getCurrentUser();
-        return currentUser != null && currentUser.getUserId() > 0 ? currentUser.getUserId() : 1;
+        return currentUser != null ? currentUser.getUserId() : -1;
     }
 
-    private String resolveCurrentUserName() {
-        User currentUser = Session.getCurrentUser();
-        return currentUser != null && currentUser.getName() != null && !currentUser.getName().isBlank()
-                ? currentUser.getName()
-                : "Nour El-Din";
+    private void showError(String message) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Chat Error");
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 
-    // GUI preview data matching the mockup until Step 3 connects live server chat loading.
-    private void loadPreviewConversations() {
-        int myId = resolveCurrentUserId();
-        String myName = resolveCurrentUserName();
+    private void runAsync(String threadName, Runnable task) {
+        Thread thread = new Thread(task, threadName);
+        thread.setDaemon(true);
+        thread.start();
+    }
 
-        ChatRoomSummary keyboardGroup = new ChatRoomSummary(
-                1,
-                ROOM_WISH_GROUP,
-                101,
-                "Keychron K2 Mechanical Keyboard (RGB)",
-                "Omar Tarek",
-                myName + ", Salma Hassan",
-                "Count me in! I'll contribute the remaining 300 EGP right now so we hit 100%.",
-                0
-        );
-        ChatRoomSummary coffeeGroup = new ChatRoomSummary(
-                2,
-                ROOM_WISH_GROUP,
-                102,
-                "Nespresso Vertuo Coffee Machine",
-                "Omar Tarek",
-                myName + ", Salma Hassan, Karim Adel",
-                "We reached 900 EGP! Ready to contribute?",
-                1
-        );
-        ChatRoomSummary privateOmar = new ChatRoomSummary(
-                3,
-                ROOM_DIRECT,
-                null,
-                "Omar Tarek",
-                null,
-                myName + ", Omar Tarek",
-                "Yes! See you there at 4:30 PM.",
-                0
-        );
+    private static final class ChatTargetOption {
+        private final boolean isDirect;
+        private final int targetUserId;
+        private final int wishId;
+        private final String label;
 
-        rooms.clear();
-        rooms.addAll(List.of(keyboardGroup, coffeeGroup, privateOmar));
+        private ChatTargetOption(boolean isDirect, int targetUserId, int wishId, String label) {
+            this.isDirect = isDirect;
+            this.targetUserId = targetUserId;
+            this.wishId = wishId;
+            this.label = label;
+        }
 
-        previewMessages.clear();
-        previewMessages.put(1, new ArrayList<>(List.of(
-                new ChatMessageData(1, 1, myId + 1, "Salma Hassan",
-                        "Hey! I just contributed 450 EGP toward Omar's Keychron keyboard. Want to split the rest?",
-                        LocalDateTime.of(2026, 12, 23, 14, 12)),
-                new ChatMessageData(1, 2, myId, myName,
-                        "Count me in! I'll contribute the remaining 300 EGP right now so we hit 100%.",
-                        LocalDateTime.of(2026, 12, 23, 14, 15))
-        )));
-        previewMessages.put(2, new ArrayList<>(List.of(
-                new ChatMessageData(2, 1, myId + 2, "Karim Adel",
-                        "We reached 900 EGP! Ready to contribute the last 100 EGP?",
-                        LocalDateTime.of(2026, 12, 23, 13, 40))
-        )));
-        previewMessages.put(3, new ArrayList<>(List.of(
-                new ChatMessageData(3, 1, myId + 3, "Omar Tarek",
-                        "Are we meeting at the café later today?",
-                        LocalDateTime.of(2026, 12, 23, 16, 10)),
-                new ChatMessageData(3, 2, myId, myName,
-                        "Yes! See you there at 4:30 PM.",
-                        LocalDateTime.of(2026, 12, 23, 16, 12))
-        )));
-
-        selectRoom(keyboardGroup);
+        @Override
+        public String toString() {
+            return label;
+        }
     }
 }
