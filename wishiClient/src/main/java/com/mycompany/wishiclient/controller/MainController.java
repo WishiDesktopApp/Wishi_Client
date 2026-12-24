@@ -1,4 +1,3 @@
-
 package com.mycompany.wishiclient.controller;
 
 import com.mycompany.wishiclient.App;
@@ -9,6 +8,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
+import javafx.application.Platform;
 
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -99,7 +99,7 @@ public class MainController implements Initializable {
             FXMLLoader loader = new FXMLLoader(
                     getClass().getResource(
                             "/com/mycompany/wishiclient/view/"
-                                    + page + ".fxml"));
+                            + page + ".fxml"));
 
             Parent view = loader.load();
 
@@ -116,11 +116,12 @@ public class MainController implements Initializable {
     private void setActiveButton(Button activeButton) {
 
         for (Button button : navButtons) {
-            button.getStyleClass().remove("active");
+            button.getStyleClass().removeAll("active", "nav-button-active");
         }
 
-        if (!activeButton.getStyleClass().contains("active")) {
-            activeButton.getStyleClass().add("active");
+        if (activeButton != null) {
+            activeButton.getStyleClass().add("nav-button-active");
+            Platform.runLater(activeButton::requestFocus);
         }
     }
 
@@ -156,7 +157,7 @@ public class MainController implements Initializable {
 
     @FXML
     private void handleShowNotifications() {
-        showPage("notification" , navNotificationsButton);
+        showPage("notification", navNotificationsButton);
     }
 
     @FXML

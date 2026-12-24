@@ -5,6 +5,7 @@
 package com.mycompany.wishiclient.controller;
 
 import com.mycompany.wishiclient.model.Item;
+import java.util.function.Consumer;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -35,18 +36,26 @@ public class AvailableProductCardController {
     private Button addToWishListButton;
     @FXML
     private Button addedToWishListButton;
+    
+    private Consumer<Item> onAddToWishList;
+     private Item item;
 
     @FXML
     private void handleAddToWishList(ActionEvent event) {
+         addToWishListButton.setDisable(true); 
+        onAddToWishList.accept(item);
     }
     
-    public void setData(Item item, String categoryName) {
+    public void setData(Item item, String categoryName , Consumer<Item> onAddToWishList) {
+        this.item = item;
+        this.onAddToWishList = onAddToWishList;
         categoryLabel.setText(categoryName);
         priceLabel.setText(item.getPrice() + " EGP");
         productNameLabel.setText(item.getName());
         productDescriptionLabel.setText(item.getDescription());
         showImage(item.getImageUrl());
         showAsAdded(false);
+        setAddEnabled(true);
     }
     
     private void showImage(String url) {
@@ -65,5 +74,8 @@ public class AvailableProductCardController {
         addToWishListButton.setManaged(!added);
         addedToWishListButton.setVisible(added);
         addedToWishListButton.setManaged(added);
+    }
+     public void setAddEnabled(boolean enabled) {
+        addToWishListButton.setDisable(!enabled);
     }
 }

@@ -9,6 +9,7 @@ import com.mycompany.wishiclient.model.Item;
 import com.mycompany.wishiclient.model.ItemFilter;
 import com.mycompany.wishiclient.model.ItemListData;
 import com.mycompany.wishiclient.service.ProductService;
+import com.mycompany.wishiclient.service.WishService;
 import com.mycompany.wishiclient.utils.DialogUtils;
 import java.io.IOException;
 import java.net.URL;
@@ -41,6 +42,7 @@ public class ProductCategoryController {
 
     private final ProductService productService = new ProductService();
     private ItemListData catalog = new ItemListData();
+    private final WishService wishService = new WishService();
 
     @FXML
     private void initialize() {
@@ -56,8 +58,8 @@ public class ProductCategoryController {
     private void handleFilterCategory(ActionEvent event) {
         showFilteredProducts();
     }
-    
-     private void showCatalog(ItemListData loaded) {
+
+    private void showCatalog(ItemListData loaded) {
         catalog = loaded;
         Category allCategories = new Category(ItemFilter.ALL_CATEGORIES_ID, "All Categories");
         categoryFilterComboBox.getItems().setAll(allCategories);
@@ -65,8 +67,7 @@ public class ProductCategoryController {
         categoryFilterComboBox.setValue(allCategories);
         showFilteredProducts();
     }
-    
-    
+
     private void showFilteredProducts() {
         Category selected = categoryFilterComboBox.getValue();
         int categoryId = selected == null ? ItemFilter.ALL_CATEGORIES_ID : selected.getCategoryId();
@@ -81,7 +82,7 @@ public class ProductCategoryController {
             }
         }
     }
-    
+
     private Node createCard(Item item, String categoryName) {
         URL url = Objects.requireNonNull(
                 ProductCategoryController.class.getResource(CARD_FXML),
@@ -90,11 +91,27 @@ public class ProductCategoryController {
             FXMLLoader loader = new FXMLLoader(url);
             Node card = loader.load();
             AvailableProductCardController controller = loader.getController();
-            controller.setData(item, categoryName);
+            controller.setData(item, categoryName, this::addToWishList);
+           
             return card;
         } catch (IOException ex) {
             throw new IllegalStateException("Could not load the product card.", ex);
         }
+    }
+
+    private void addToWishList(Item item) {
+        wishService.addWishAsync(item.getItemId())
+                .whenComplete((message, error) -> Platform.runLater(() -> {
+                    if (error != null) {
+                        error.printStackTrace();
+                        showFilteredProducts(); // re-enables the button
+                        DialogUtils.showError("Couldn't add product", error.getCause().getMessage());
+                    } else {
+                        catalog.getItems().remove(item);
+                        showFilteredProducts();
+                        DialogUtils.showInfo("Wish list", message);
+                    }
+                }));
     }
 
     private void loadCatalog() {

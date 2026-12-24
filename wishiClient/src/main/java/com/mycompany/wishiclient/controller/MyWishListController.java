@@ -1,8 +1,11 @@
 package com.mycompany.wishiclient.controller;
 
 import com.mycompany.wishiclient.App;
+import com.mycompany.wishiclient.model.User;
 import com.mycompany.wishiclient.model.WishCardData;
+import com.mycompany.wishiclient.network.Session;
 import com.mycompany.wishiclient.service.WishService;
+import com.mycompany.wishiclient.utils.DialogUtils;
 import java.io.IOException;
 import java.util.List;
 import javafx.application.Platform;
@@ -23,8 +26,7 @@ public class MyWishListController {
     private Label wishListTitleLabel;
     @FXML
     private Label wishListDescriptionLabel;
-    @FXML
-    private Button editListButton;
+
     @FXML
     private Button addFromCatalogButton;
     @FXML
@@ -36,6 +38,7 @@ public class MyWishListController {
 
     @FXML
     private void initialize() {
+        setupHeader();
         loadWishes();
     }
 
@@ -47,7 +50,7 @@ public class MyWishListController {
             }
         } catch (IOException ex) {
             ex.printStackTrace();
-            // TODO: show an error message to the user
+            DialogUtils.showError("Display Error", "Could not display your wish items.");
         }
         wishCountLabel.setText(wishes.size() + (wishes.size() == 1 ? " item" : " items"));
     }
@@ -72,24 +75,28 @@ public class MyWishListController {
     }
 
     private void loadWishes() {
-        wishService.loadRandomWishAsync()
-                .thenAccept(wish -> Platform.runLater(() -> {
-                    List<WishCardData> wishes = wish.isPresent() ? List.of(wish.get()) : List.of();
-                    showWishes(wishes);
-                }))
-                .exceptionally(ex -> {
-                    ex.printStackTrace();
-                    Platform.runLater(this::showLoadError);
-                    return null;
-                });
+        wishService.loadMyWishesAsync()
+                .whenComplete((wishes, error) -> Platform.runLater(() -> {
+                    if (error != null) {
+                        error.printStackTrace();
+                        DialogUtils.showError("Couldn't load wishes",
+                                "Please check your connection to the server and try again.");
+                    } else {
+                        showWishes(wishes);
+                    }
+                }));
+
     }
 
-    private void showLoadError() {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle("Couldn't load wishes");
-        alert.setHeaderText("Your wishes could not be loaded.");
-        alert.setContentText("Please check your connection to the server and try again.");
-        alert.showAndWait();
+    
+
+    private void setupHeader() {
+        User currentUser = Session.getCurrentUser();
+        if (currentUser != null && currentUser.getName() != null && !currentUser.getName().isBlank()) {
+            wishListTitleLabel.setText(currentUser.getName().trim() + " Birthday Wishes ✨");
+        } else {
+            wishListTitleLabel.setText("My Birthday Wishes ✨");
+        }
     }
 
 }
