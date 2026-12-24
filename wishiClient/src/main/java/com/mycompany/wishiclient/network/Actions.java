@@ -10,8 +10,10 @@ package com.mycompany.wishiclient.network;
  */
 public class Actions {
     
-    public static final String GET_RANDOM_WISH = "GET_RANDOM_WISH";
+    public static final String GET_MY_WISH = "GET_MY_WISH";
     public static final String GET_CATALOG = "GET_CATALOG";
+    public static final String ADD_WISH = "ADD_WISH";
+    public static final String REMOVE_WISH = "REMOVE_WISH";
 
     private Actions() {}
     

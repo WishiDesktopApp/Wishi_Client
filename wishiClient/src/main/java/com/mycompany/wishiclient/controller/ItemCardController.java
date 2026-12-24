@@ -43,11 +43,10 @@ public class ItemCardController {
     private Button watchRevealButton;
     
 
-    private void switchToPrimary() throws IOException {
-        App.setRoot("");
-    }
+    private WishCardData currentWish;
     
     public void setData(WishCardData wish) {
+        this.currentWish = wish;
         categoryLabel.setText(wish.getCategoryName());
         itemNameLabel.setText(wish.getItemName());
         itemPriceLabel.setText(wish.getPrice() + " EGP");

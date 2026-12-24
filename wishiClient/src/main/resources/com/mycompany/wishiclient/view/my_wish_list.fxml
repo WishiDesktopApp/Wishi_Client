@@ -7,6 +7,11 @@
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.SVGPath?>
+
 
 <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="content-scroll" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.wishiclient.controller.MyWishListController">
     <content>
@@ -16,20 +21,41 @@
             </padding>
 
             <!-- Wish list header card -->
-            <VBox spacing="8.0" styleClass="header-card">
-                <padding>
-                    <Insets bottom="18.0" left="20.0" right="20.0" top="18.0" />
-                </padding>
+            <!-- Wish list header card with decorative stars & curved lines -->
+            <StackPane styleClass="wishlist-header-card">
 
-                <Label styleClass="badge-teal" text="SCR-04 • MY WISH LIST" />
-                <Label fx:id="wishListTitleLabel" styleClass="page-title" text="My Wish List" wrapText="true" />
-                <Label fx:id="wishListDescriptionLabel" styleClass="friend-email" wrapText="true" />
+                <!-- Background decoration on the right (non-clickable) -->
+                <Pane maxHeight="170.0" maxWidth="240.0" mouseTransparent="true" prefHeight="170.0" prefWidth="240.0" StackPane.alignment="CENTER_RIGHT">
+                    <!-- 3 soft pink curved lines -->
+                    <SVGPath content="M 10,152 C 50,82 140,86 196,10" fill="TRANSPARENT" stroke="#EFC8D2" strokeWidth="1.3" />
+                    <SVGPath content="M 44,158 C 84,88 164,96 210,36" fill="TRANSPARENT" stroke="#EFC8D2" strokeWidth="1.3" />
+                    <SVGPath content="M 78,158 C 114,98 184,104 222,56" fill="TRANSPARENT" stroke="#EFC8D2" strokeWidth="1.3" />
 
-                <HBox spacing="10.0">
-                    <Button fx:id="editListButton" onAction="#handleEditList" styleClass="btn-outline" text="Edit list" />
-                    <Button fx:id="addFromCatalogButton" onAction="#handleAddFromCatalog" styleClass="btn-primary" text="Add from category" />
-                </HBox>
-            </VBox>
+                    <!-- Big yellow 4-point star -->
+                    <SVGPath content="M 206,0 L 212,16 L 228,22 L 212,28 L 206,44 L 200,28 L 184,22 L 200,16 Z" fill="#FFD97D" />
+
+                    <!-- Small pink 4-point star -->
+                    <SVGPath content="M 138,40 L 142,50 L 152,54 L 142,58 L 138,68 L 134,58 L 124,54 L 134,50 Z" fill="#E29BB8" />
+
+                    <!-- Small teal dot -->
+                    <Circle centerX="176.0" centerY="66.0" fill="#3EB8B5" radius="3.2" />
+                </Pane>
+
+                <!-- Foreground header content -->
+                <VBox spacing="10.0" StackPane.alignment="CENTER_LEFT">
+                    <padding>
+                        <Insets bottom="22.0" left="24.0" right="24.0" top="22.0" />
+                    </padding>
+
+                    <Label styleClass="wishlist-badge" text="MY WISH LIST" />
+                    <Label fx:id="wishListTitleLabel" styleClass="wishlist-header-title" text="My Birthday Wishes ✨" wrapText="true" />
+                    <Label fx:id="wishListDescriptionLabel" styleClass="friend-email" text="Pick items you'd love from the catalog and share with friends." wrapText="true" />
+
+                    <HBox spacing="10.0">
+                        <Button fx:id="addFromCatalogButton" onAction="#handleAddFromCatalog" styleClass="btn-teal-solid" text="+ Add from catalog" />
+                    </HBox>
+                </VBox>
+            </StackPane>
 
             <!-- "Keep the surprise" notice -->
             <HBox alignment="CENTER_LEFT" spacing="6.0" styleClass="card-highlight-yellow">

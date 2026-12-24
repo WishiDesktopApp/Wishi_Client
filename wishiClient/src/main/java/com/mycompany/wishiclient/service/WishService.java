@@ -4,11 +4,14 @@
  */
 package com.mycompany.wishiclient.service;
 
+import com.mycompany.wishiclient.model.Item;
 import com.mycompany.wishiclient.model.WishCardData;
 import com.mycompany.wishiclient.network.Actions;
 import com.mycompany.wishiclient.network.ClientConnection;
 import com.mycompany.wishiclient.network.Response;
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -27,25 +30,28 @@ public class WishService {
         return thread;
     });
     
-    public Optional<WishCardData> loadRandomWish() throws IOException {
-        Response response = ClientConnection.sendRequest(Actions.GET_RANDOM_WISH, null);
-        if (!response.isSuccess()) {
-            throw new IOException(response.getMessage());
-        }
-        return Optional.ofNullable(ClientConnection.fromJson(response.getData(), WishCardData.class));
-    }
-
-    /**
-     * Same as loadRandomWish() but in the background.
-     */
-    public CompletableFuture<Optional<WishCardData>> loadRandomWishAsync() {
+    
+    public CompletableFuture<List<WishCardData>> loadMyWishesAsync() {
         return CompletableFuture.supplyAsync(() -> {
-            try {
-                return loadRandomWish();
-            } catch (IOException ex) {
-                throw new CompletionException(ex);
-            }
+            Response response = send(Actions.GET_MY_WISH, null);
+            WishCardData[] wishes = ClientConnection.fromJson(response.getData(), WishCardData[].class);
+            return wishes == null ? List.<WishCardData>of() : List.of(wishes);
         }, NETWORK_EXECUTOR);
     }
-    
+    public CompletableFuture<String> addWishAsync(int itemId) {
+        return CompletableFuture.supplyAsync(
+                () -> send(Actions.ADD_WISH, itemId).getMessage(), NETWORK_EXECUTOR);
+    }
+
+    private Response send(String action, Object payload) {
+        try {
+            Response response = ClientConnection.sendRequest(action, payload);
+            if (!response.isSuccess()) {
+                throw new IOException(response.getMessage());
+            }
+            return response;
+        } catch (IOException ex) {
+            throw new CompletionException(ex);
+        }
+    }
 }

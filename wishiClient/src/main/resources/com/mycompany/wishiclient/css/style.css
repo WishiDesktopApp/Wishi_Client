@@ -981,3 +981,41 @@
     -fx-font-weight: 800;
 }
 
+/* My Wish List Header Card */
+.wishlist-header-card {
+    -fx-background-color: linear-gradient(to right, #FDF2F4 0%, #FFF7F0 55%, #FFF8E6 100%);
+    -fx-border-color: #F3DDE2;
+    -fx-border-width: 1px;
+    -fx-background-radius: 18px;
+    -fx-border-radius: 18px;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.04), 10, 0, 0, 2);
+}
+
+.wishlist-badge {
+    -fx-background-color: #FCE9B2;
+    -fx-text-fill: #3D2E05;
+    -fx-font-size: 11px;
+    -fx-font-weight: 800;
+    -fx-padding: 4px 12px;
+    -fx-background-radius: 999px;
+}
+
+.wishlist-header-title {
+    -fx-font-size: 28px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #1B1B2F;
+}
+
+/* Active & focused sidebar button (matches your screenshot) */
+.nav-button-active,
+.nav-button-active:focused {
+    -fx-background-color: #E6F6F5;
+    -fx-text-fill: #147B7F;
+    -fx-border-color: #9EDBD7;
+    -fx-border-width: 1px;
+    -fx-border-radius: 12px;
+    -fx-background-radius: 12px;
+    -fx-font-weight: 700;
+}
+
+
