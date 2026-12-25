@@ -11,7 +11,7 @@
 <ScrollPane fitToWidth="true"
             hbarPolicy="NEVER"
             styleClass="content-scroll"
-            xmlns="http://javafx.com/javafx/21"
+            xmlns="http://javafx.com/javafx/17"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.mycompany.wishiclient.controller.FriendsWishListsController">
     <content>
