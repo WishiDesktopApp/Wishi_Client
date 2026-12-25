@@ -162,6 +162,11 @@ public final class ClientConnection {
                 if (socket == targetSocket) {
                     failAllPending(new IOException("Connection to server lost.", ex));
                 }
+            } finally {
+                try {
+                    targetIn.close();
+                } catch (IOException ignored) {
+                }
             }
         }, "client-socket-reader");
         readerThread.setDaemon(true);
@@ -256,24 +261,21 @@ public final class ClientConnection {
         synchronized (WRITE_LOCK) {
             connectedEndpoint = null;
             failAllPending(new IOException("Client connection closed."));
-            try {
-                if (in != null) {
-                    in.close();
-                }
-            } catch (IOException ignored) {
-            }
-            in = null;
-            if (out != null) {
-                out.close();
-            }
-            out = null;
-            try {
-                if (socket != null && !socket.isClosed()) {
-                    socket.close();
-                }
-            } catch (IOException ignored) {
-            }
+            Socket toClose = socket;
             socket = null;
+            in = null;
+            PrintWriter writerToClose = out;
+            out = null;
+            // Close the socket first so the reader thread unblocks from readLine() cleanly.
+            try {
+                if (toClose != null && !toClose.isClosed()) {
+                    toClose.close();
+                }
+            } catch (IOException ignored) {
+            }
+            if (writerToClose != null) {
+                writerToClose.close();
+            }
         }
     }
 }
