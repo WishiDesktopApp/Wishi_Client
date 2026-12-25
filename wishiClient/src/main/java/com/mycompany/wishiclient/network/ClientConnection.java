@@ -3,6 +3,9 @@ package com.mycompany.wishiclient.network;
 import com.mycompany.wishiclient.model.ChatMessageData;
 import jakarta.json.bind.Jsonb;
 import jakarta.json.bind.JsonbBuilder;
+import jakarta.json.bind.JsonbConfig;
+import jakarta.json.bind.config.BinaryDataStrategy;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -22,18 +25,20 @@ import java.util.concurrent.TimeoutException;
 import java.util.function.Consumer;
 
 /**
- * Manages the single client TCP socket connection, async response matching by Response.action,
+ * Manages the single client TCP socket connection, async response matching by
+ * Response.action,
  * and live server push delivery.
  */
 public final class ClientConnection {
 
     private static final int CONNECT_TIMEOUT_MS = 5000;
     private static final int REQUEST_TIMEOUT_SECONDS = 15;
-    private static final Jsonb JSONB = JsonbBuilder.create();
+    // private static final Jsonb JSONB = JsonbBuilder.create();
     private static final Object WRITE_LOCK = new Object();
+    private static final Jsonb JSONB = JsonbBuilder.create(
+            new JsonbConfig().withBinaryDataStrategy(BinaryDataStrategy.BASE_64));
 
-    private static final Map<String, ConcurrentLinkedQueue<CompletableFuture<Response>>> pendingRequests =
-            new ConcurrentHashMap<>();
+    private static final Map<String, ConcurrentLinkedQueue<CompletableFuture<Response>>> pendingRequests = new ConcurrentHashMap<>();
 
     private static volatile Socket socket;
     private static BufferedReader in;
@@ -86,7 +91,6 @@ public final class ClientConnection {
         String requestJson = JSONB.toJson(new Request(normalizedAction, payloadJson));
         String safePayloadJson = redactSensitiveFields(payloadJson);
         System.out.println("Outgoing request: " + JSONB.toJson(new Request(normalizedAction, safePayloadJson)));
-
 
         try {
             return sendRaw(normalizedAction, requestJson);
@@ -221,10 +225,12 @@ public final class ClientConnection {
             }
         }
     }
+
     private static String redactSensitiveFields(String json) {
-        return json == null ? null : json.replaceAll(
-            "(?i)(\"(?:password|token|secret)\"\\s*:\\s*\")(?:\\\\.|[^\"\\\\])*(\")",
-            "$1[REDACTED]$2");
+        return json == null ? null
+                : json.replaceAll(
+                        "(?i)(\"(?:password|token|secret)\"\\s*:\\s*\")(?:\\\\.|[^\"\\\\])*(\")",
+                        "$1[REDACTED]$2");
     }
 
     public static <T> T fromJson(String json, Class<T> type) {
