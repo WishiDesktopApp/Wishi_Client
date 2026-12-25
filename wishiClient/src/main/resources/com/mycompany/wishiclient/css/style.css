@@ -1272,3 +1272,21 @@
     -fx-background-color: #094949;
 }
 
+.gift-badge-preparing,
+.gift-badge-ready {
+    -fx-font-size: 11px;
+    -fx-font-weight: 800;
+    -fx-padding: 3px 10px;
+    -fx-background-radius: 999px;
+}
+
+.gift-badge-preparing {
+    -fx-background-color: #FFD24D;
+    -fx-text-fill: #1E293B;
+}
+
+.gift-badge-ready {
+    -fx-background-color: #22A06B;
+    -fx-text-fill: #FFFFFF;
+}
+
