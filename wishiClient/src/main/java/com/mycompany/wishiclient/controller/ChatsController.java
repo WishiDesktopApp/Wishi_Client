@@ -62,11 +62,21 @@ public class ChatsController {
 
     private final List<ChatRoomSummary> rooms = new ArrayList<>();
     private ChatRoomSummary activeRoom;
+    private Integer preferredRoomId;
 
     @FXML
     private void initialize() {
         setComposerEnabled(false);
         loadRoomsAsync(true);
+    }
+
+    public void openRoomDirectly(ChatRoomSummary room) {
+        if (room == null) {
+            return;
+        }
+        preferredRoomId = room.getRoomId();
+        upsertRoom(room);
+        selectRoom(room);
     }
 
     @FXML
@@ -165,8 +175,11 @@ public class ChatsController {
                         rooms.addAll(Arrays.asList(array));
                     }
 
-                    if (activeRoom != null) {
-                        activeRoom = findRoomById(activeRoom.getRoomId());
+                    int targetId = preferredRoomId != null
+                            ? preferredRoomId
+                            : (activeRoom != null ? activeRoom.getRoomId() : -1);
+                    if (targetId > 0) {
+                        activeRoom = findRoomById(targetId);
                     }
 
                     renderRoomList(rooms);
