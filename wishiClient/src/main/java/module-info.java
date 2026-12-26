@@ -6,6 +6,7 @@ module com.mycompany.wishiclient {
     requires jakarta.json;
     requires org.eclipse.yasson;
     requires org.eclipse.parsson;
+    requires javafx.media;
 
     opens com.mycompany.wishiclient.controller to javafx.fxml;
     opens com.mycompany.wishiclient.model to org.eclipse.yasson;

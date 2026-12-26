@@ -9,8 +9,9 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
+
 <!-- Layout of ONE product card. All values come from the DB later. -->
-<VBox fx:id="productCardRoot" prefWidth="240.0" spacing="8.0" styleClass="card" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.wishiclient.controller.AvailableProductCardController">
+<VBox fx:id="productCardRoot" prefWidth="280.0" spacing="8.0" styleClass="card" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.wishiclient.controller.AvailableProductCardController">
     <padding>
         <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
     </padding>
@@ -23,8 +24,8 @@
     </HBox>
 
     <!-- Product image -->
-    <StackPane alignment="CENTER" maxWidth="Infinity" prefHeight="140.0">
-        <ImageView fx:id="productImageView" fitHeight="130.0" fitWidth="216.0" pickOnBounds="true" preserveRatio="true" />
+    <StackPane alignment="CENTER" minHeight="170.0" prefHeight="170.0">
+        <ImageView fx:id="productImageView" fitHeight="170.0" fitWidth="256.0" pickOnBounds="true" preserveRatio="true" />
     </StackPane>
 
     <Label fx:id="productNameLabel" styleClass="card-title" wrapText="true" />

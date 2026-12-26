@@ -9,7 +9,7 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox styleClass="app-root" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.wishiclient.controller.ChatsController">
+<VBox styleClass="app-root" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.wishiclient.controller.ChatsController">
     <padding>
         <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
     </padding>
@@ -17,13 +17,12 @@
     <HBox styleClass="chat-shell" VBox.vgrow="ALWAYS">
 
         <!-- ==================== LEFT CONVERSATIONS PANEL ==================== -->
-        <VBox minWidth="240.0" prefWidth="280.0" maxWidth="300.0" spacing="14.0" styleClass="chat-conversations-pane">
+        <VBox maxWidth="300.0" minWidth="240.0" prefWidth="280.0" spacing="14.0" styleClass="chat-conversations-pane">
             <padding>
                 <Insets bottom="18.0" left="18.0" right="18.0" top="20.0" />
             </padding>
 
             <VBox spacing="4.0">
-                <Label styleClass="chat-kicker" text="SCR-07 &amp; SCR-08 • MESSAGING" />
                 <HBox alignment="CENTER_LEFT" spacing="8.0">
                     <Label styleClass="page-title" text="Conversations" />
                     <Region HBox.hgrow="ALWAYS" />
