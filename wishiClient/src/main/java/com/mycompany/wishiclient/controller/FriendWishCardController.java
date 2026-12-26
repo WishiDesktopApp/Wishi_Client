@@ -30,7 +30,9 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.StackPane;
 import javafx.scene.shape.SVGPath;
+import javafx.util.Duration;
 
 public class FriendWishCardController {
 
@@ -68,9 +70,15 @@ public class FriendWishCardController {
     private Button primaryActionButton;
 
     @FXML
+    private StackPane secretChatWrapper;
+
+    @FXML
     private Button secretChatButton;
 
     private static final int MIN_SECRET_CHAT_CONTRIBUTORS = 3;
+    private final Tooltip secretChatLockedTooltip = new Tooltip(
+            "Unlocks after more than 2 different contributors chip in (and you contribute).");
+    private boolean secretChatTooltipInstalled = false;
 
     private final ContributionService contributionService =
             new ContributionService();
@@ -217,9 +225,18 @@ public class FriendWishCardController {
         secretChatButton.setVisible(true);
         secretChatButton.setManaged(true);
         secretChatButton.setDisable(!unlocked);
-        secretChatButton.setTooltip(unlocked
-                ? null
-                : new Tooltip("Unlocks after more than 2 different contributors chip in (and you contribute)."));
+
+        Node tooltipTarget = secretChatWrapper != null ? secretChatWrapper : secretChatButton;
+        if (unlocked) {
+            if (secretChatTooltipInstalled) {
+                Tooltip.uninstall(tooltipTarget, secretChatLockedTooltip);
+                secretChatTooltipInstalled = false;
+            }
+        } else if (!secretChatTooltipInstalled) {
+            secretChatLockedTooltip.setShowDelay(Duration.millis(200));
+            Tooltip.install(tooltipTarget, secretChatLockedTooltip);
+            secretChatTooltipInstalled = true;
+        }
     }
 
     private void loadContributions(WishCardData wish) {
