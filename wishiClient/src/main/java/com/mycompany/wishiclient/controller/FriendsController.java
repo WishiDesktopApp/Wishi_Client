@@ -142,6 +142,7 @@ public class FriendsController implements Initializable {
             loadFriends();
             loadIncomingRequests();
             loadSentRequests();
+            MainController.refreshFriendRequestsBadge();
         }, () -> button.setDisable(false));
     }
 
@@ -156,6 +157,7 @@ public class FriendsController implements Initializable {
         }, ignored -> {
             loadIncomingRequests();
             loadSentRequests();
+            MainController.refreshFriendRequestsBadge();
         }, () -> button.setDisable(false));
     }
 
@@ -221,6 +223,14 @@ public class FriendsController implements Initializable {
                 searchUsers(searchUsersField.getText());
             }
         });
+    }
+
+    public void refreshIncomingRequests() {
+        loadIncomingRequests();
+    }
+
+    public void refreshAcceptedFriends() {
+        loadFriends();
     }
 
     private void searchUsers(String searchText) {

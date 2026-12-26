@@ -8,7 +8,8 @@ import com.mycompany.wishiclient.network.Actions;
 import com.mycompany.wishiclient.network.ClientConnection;
 import com.mycompany.wishiclient.network.Response;
 import com.mycompany.wishiclient.network.Session;
-
+import com.mycompany.wishiclient.model.Friendship;
+import com.mycompany.wishiclient.service.FriendService;
 import java.io.IOException;
 import java.net.URL;
 import java.util.List;
@@ -84,6 +85,8 @@ public class MainController implements Initializable {
     private static MainController instance;
 
     private ChatsController activeChatsController;
+    private FriendsController activeFriendsController;
+    private final FriendService friendService = new FriendService();
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -125,8 +128,17 @@ public class MainController implements Initializable {
         ClientConnection.setChatMessageListener(
                 message -> Platform.runLater(
                         () -> handleIncomingChatPush(message)));
-
+        ClientConnection.setFriendRequestListener(
+                response -> Platform.runLater(
+                        this::handleIncomingFriendRequestPush));
+        ClientConnection.setFriendAcceptedListener(
+                response -> Platform.runLater(
+                        this::handleIncomingFriendAcceptedPush));
+        ClientConnection.setFriendRemovedListener(
+                response -> Platform.runLater(
+                        this::handleIncomingFriendRemovedPush));
         refreshUnreadChatsCountAsync();
+        refreshFriendRequestsBadgeAsync();
     }
 
     private void bindResponsiveLogo(
@@ -158,7 +170,9 @@ public class MainController implements Initializable {
             Parent view = loader.load();
 
             Object loadedController = loader.getController();
-
+            activeFriendsController = loadedController instanceof FriendsController
+                    ? (FriendsController) loadedController
+                    : null;
             // Pass the logged-in user's ID to FriendsWishListsController.
             if (loadedController instanceof FriendsWishListsController) {
 
@@ -368,6 +382,10 @@ public class MainController implements Initializable {
         Session.clear();
 
         ClientConnection.close();
+        ClientConnection.setFriendRequestListener(null);
+        ClientConnection.setFriendAcceptedListener(null);
+        ClientConnection.setFriendRemovedListener(null);
+        activeFriendsController = null;
 
         try {
 
@@ -376,6 +394,78 @@ public class MainController implements Initializable {
         } catch (IOException ex) {
 
             ex.printStackTrace();
+        }
+
+    }
+
+    private void handleIncomingFriendRequestPush() {
+
+        // Refresh the incoming requests list if Friends page is open.
+        if (activeFriendsController != null) {
+            activeFriendsController.refreshIncomingRequests();
+        }
+
+        // Refresh the badge count.
+        refreshFriendRequestsBadgeAsync();
+    }
+
+    private void handleIncomingFriendAcceptedPush() {
+
+        if (activeFriendsController != null) {
+            activeFriendsController.refreshAcceptedFriends();
+        }
+
+        refreshFriendRequestsBadgeAsync();
+    }
+
+    private void handleIncomingFriendRemovedPush() {
+
+        if (activeFriendsController != null) {
+            activeFriendsController.refreshAcceptedFriends();
+        }
+
+        refreshFriendRequestsBadgeAsync();
+    }
+
+    public static void refreshFriendRequestsBadge() {
+
+        if (instance != null) {
+            instance.refreshFriendRequestsBadgeAsync();
+        }
+    }
+
+    private void refreshFriendRequestsBadgeAsync() {
+
+        Thread thread = new Thread(() -> {
+
+            try {
+
+                int count = friendService.getReceivedRequests().size();
+                Platform.runLater(() -> updateFriendRequestsBadge(count));
+
+            } catch (IOException ignored) {
+                // Keep UI usable if server is temporarily unreachable.
+            }
+
+        }, "friend-requests-badge-thread");
+
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private void updateFriendRequestsBadge(int requestCount) {
+
+        if (friendRequestsBadgeLabel == null) {
+            return;
+        }
+
+        if (requestCount > 0) {
+            friendRequestsBadgeLabel.setText(String.valueOf(requestCount));
+            friendRequestsBadgeLabel.setVisible(true);
+            friendRequestsBadgeLabel.setManaged(true);
+        } else {
+            friendRequestsBadgeLabel.setVisible(false);
+            friendRequestsBadgeLabel.setManaged(false);
         }
     }
 }
