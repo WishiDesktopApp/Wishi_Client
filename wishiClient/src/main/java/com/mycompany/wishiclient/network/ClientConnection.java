@@ -45,12 +45,30 @@ public final class ClientConnection {
     private static PrintWriter out;
     private static String connectedEndpoint;
     private static volatile Consumer<ChatMessageData> chatMessageListener;
+    private static volatile Consumer<Response> friendRequestListener;
+    private static volatile Consumer<Response> friendAcceptedListener;
+    private static volatile Consumer<Response> friendRemovedListener;
 
     private ClientConnection() {
     }
 
     public static void setChatMessageListener(Consumer<ChatMessageData> listener) {
         chatMessageListener = listener;
+    }
+
+    public static void setFriendRequestListener(
+            Consumer<Response> listener) {
+        friendRequestListener = listener;
+    }
+
+    public static void setFriendAcceptedListener(
+            Consumer<Response> listener) {
+        friendAcceptedListener = listener;
+    }
+
+    public static void setFriendRemovedListener(
+            Consumer<Response> listener) {
+        friendRemovedListener = listener;
     }
 
     public static void connect() throws IOException {
@@ -177,29 +195,68 @@ public final class ClientConnection {
         if (response == null) {
             return;
         }
+
         String respAction = response.getAction() != null
                 ? response.getAction().trim().toUpperCase()
                 : null;
 
+        // Handle incoming chat push.
         if (Actions.NEW_CHAT_MESSAGE.equals(respAction)) {
             ChatMessageData pushedMsg = fromJson(response.getData(), ChatMessageData.class);
+
             Consumer<ChatMessageData> listener = chatMessageListener;
+
             if (pushedMsg != null && listener != null) {
                 listener.accept(pushedMsg);
             }
             return;
         }
 
+        // Handle incoming friend request push.
+        if (Actions.FRIEND_REQUEST_RECEIVED.equals(respAction)) {
+            Consumer<Response> listener = friendRequestListener;
+
+            if (listener != null) {
+                listener.accept(response);
+            }
+            return;
+        }
+
+        // Handle accepted friend request push.
+        if (Actions.FRIEND_REQUEST_ACCEPTED.equals(respAction)) {
+            Consumer<Response> listener = friendAcceptedListener;
+
+            if (listener != null) {
+                listener.accept(response);
+            }
+            return;
+        }
+
+        // Handle removed friend push.
+        if (Actions.FRIEND_REMOVED.equals(respAction)) {
+            Consumer<Response> listener = friendRemovedListener;
+
+            if (listener != null) {
+                listener.accept(response);
+            }
+            return;
+        }
+
+        // Handle normal request responses.
         CompletableFuture<Response> pending = null;
+
         if (respAction != null) {
             ConcurrentLinkedQueue<CompletableFuture<Response>> queue = pendingRequests.get(respAction);
+
             if (queue != null) {
                 pending = queue.poll();
             }
         }
+
         if (pending == null) {
             pending = pollFirstAnyPending();
         }
+
         if (pending != null) {
             pending.complete(response);
         }
