@@ -22,7 +22,10 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Parent;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
@@ -88,6 +91,7 @@ public class MainController implements Initializable {
     private ChatsController activeChatsController;
     private FriendsController activeFriendsController;
     private final FriendService friendService = new FriendService();
+    private boolean serverDisconnectDialogShown = false;
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -138,6 +142,8 @@ public class MainController implements Initializable {
         ClientConnection.setFriendRemovedListener(
                 response -> Platform.runLater(
                         this::handleIncomingFriendRemovedPush));
+        ClientConnection.setConnectionLostListener(
+                () -> Platform.runLater(this::handleServerDisconnected));
         refreshUnreadChatsCountAsync();
         refreshFriendRequestsBadgeAsync();
     }
@@ -393,7 +399,29 @@ public class MainController implements Initializable {
 
     @FXML
     private void handleSignOut() {
+        navigateToLogin();
+    }
 
+    private void handleServerDisconnected() {
+        if (serverDisconnectDialogShown || !Session.isLoggedIn()) {
+            return;
+        }
+        serverDisconnectDialogShown = true;
+
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle("Server Disconnected");
+        alert.setHeaderText("Connection to the server was lost.");
+        alert.setContentText("The server has shut down or closed the connection. Click \"Go to Login\" to return to the login screen.");
+
+        ButtonType goToLoginButton = new ButtonType("Go to Login", ButtonBar.ButtonData.OK_DONE);
+        alert.getButtonTypes().setAll(goToLoginButton);
+
+        alert.showAndWait();
+        navigateToLogin();
+    }
+
+    private void navigateToLogin() {
+        ClientConnection.setConnectionLostListener(null);
         ClientConnection.setChatMessageListener(null);
 
         activeChatsController = null;
@@ -414,7 +442,6 @@ public class MainController implements Initializable {
 
             ex.printStackTrace();
         }
-
     }
 
     private void handleIncomingFriendRequestPush() {
