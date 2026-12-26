@@ -1,6 +1,7 @@
 package com.mycompany.wishiclient.network;
 
 import com.mycompany.wishiclient.model.ChatMessageData;
+import com.mycompany.wishiclient.model.Notification;
 import jakarta.json.bind.Jsonb;
 import jakarta.json.bind.JsonbBuilder;
 import jakarta.json.bind.JsonbConfig;
@@ -48,6 +49,7 @@ public final class ClientConnection {
     private static volatile Consumer<Response> friendRequestListener;
     private static volatile Consumer<Response> friendAcceptedListener;
     private static volatile Consumer<Response> friendRemovedListener;
+    private static volatile Consumer<Notification> notificationListener;
 
     private ClientConnection() {
     }
@@ -69,6 +71,10 @@ public final class ClientConnection {
     public static void setFriendRemovedListener(
             Consumer<Response> listener) {
         friendRemovedListener = listener;
+    }
+    
+    public static void setNotificationListener(Consumer<Notification> listener) {
+        notificationListener = listener;
     }
 
     public static void connect() throws IOException {
@@ -238,6 +244,17 @@ public final class ClientConnection {
 
             if (listener != null) {
                 listener.accept(response);
+            }
+            return;
+        }
+        
+        // Handle incoming notification push.
+        if (Actions.NEW_NOTIFICATION.equals(respAction)) {
+            Notification notification = fromJson(response.getData(), Notification.class);
+            Consumer<Notification> listener = notificationListener;
+
+            if (notification != null && listener != null) {
+                listener.accept(notification);
             }
             return;
         }

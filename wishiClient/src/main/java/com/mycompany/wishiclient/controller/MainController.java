@@ -1,4 +1,3 @@
-
 package com.mycompany.wishiclient.controller;
 
 import com.mycompany.wishiclient.App;
@@ -10,7 +9,9 @@ import com.mycompany.wishiclient.network.ClientConnection;
 import com.mycompany.wishiclient.network.Response;
 import com.mycompany.wishiclient.network.Session;
 import com.mycompany.wishiclient.model.Friendship;
+import com.mycompany.wishiclient.model.Notification;
 import com.mycompany.wishiclient.service.FriendService;
+import com.mycompany.wishiclient.service.NotificationService;
 import java.io.IOException;
 import java.net.URL;
 import java.util.List;
@@ -89,6 +90,9 @@ public class MainController implements Initializable {
     private FriendsController activeFriendsController;
     private final FriendService friendService = new FriendService();
 
+    private NotificationController activeNotificationController;
+    private final NotificationService notificationService = new NotificationService();
+
     @Override
     public void initialize(URL url, ResourceBundle rb) {
 
@@ -120,8 +124,8 @@ public class MainController implements Initializable {
 
             userEmailLabel.setText(
                     currentUser.getBirthDate() != null
-                            ? currentUser.getBirthDate().toString()
-                            : "Active member");
+                    ? currentUser.getBirthDate().toString()
+                    : "Active member");
         }
 
         showPage("my_wish_list", navMyWishListButton);
@@ -138,8 +142,12 @@ public class MainController implements Initializable {
         ClientConnection.setFriendRemovedListener(
                 response -> Platform.runLater(
                         this::handleIncomingFriendRemovedPush));
+        ClientConnection.setNotificationListener(
+                notification -> Platform.runLater(
+                        () -> handleIncomingNotificationPush(notification)));
         refreshUnreadChatsCountAsync();
         refreshFriendRequestsBadgeAsync();
+        refreshNotificationsBadgeAsync();
     }
 
     private void bindResponsiveLogo(
@@ -166,7 +174,7 @@ public class MainController implements Initializable {
             FXMLLoader loader = new FXMLLoader(
                     getClass().getResource(
                             "/com/mycompany/wishiclient/view/"
-                                    + page + ".fxml"));
+                            + page + ".fxml"));
 
             Parent view = loader.load();
 
@@ -188,7 +196,7 @@ public class MainController implements Initializable {
 
                     System.out.println(
                             "Friends Wish Lists - Current User ID: "
-                                    + currentUser.getUserId());
+                            + currentUser.getUserId());
 
                 } else {
 
@@ -200,6 +208,10 @@ public class MainController implements Initializable {
             // Track active ChatsController.
             activeChatsController = loadedController instanceof ChatsController
                     ? (ChatsController) loadedController
+                    : null;
+
+            activeNotificationController = loadedController instanceof NotificationController
+                    ? (NotificationController) loadedController
                     : null;
 
             contentPane.getChildren().setAll(view);
@@ -404,6 +416,7 @@ public class MainController implements Initializable {
         ClientConnection.setFriendRequestListener(null);
         ClientConnection.setFriendAcceptedListener(null);
         ClientConnection.setFriendRemovedListener(null);
+        ClientConnection.setNotificationListener(null);
         activeFriendsController = null;
 
         try {
@@ -487,4 +500,51 @@ public class MainController implements Initializable {
             friendRequestsBadgeLabel.setManaged(false);
         }
     }
+
+    private void handleIncomingNotificationPush(Notification notification) {
+
+        if (activeNotificationController != null) {
+            activeNotificationController.onIncomingNotification(notification);
+        }
+
+        refreshNotificationsBadgeAsync();
+    }
+
+    public static void refreshNotificationsBadge() {
+
+        if (instance != null) {
+            instance.refreshNotificationsBadgeAsync();
+        }
+    }
+
+    private void refreshNotificationsBadgeAsync() {
+
+        Thread thread = new Thread(() -> {
+
+            try {
+                int count = notificationService.getUnreadCount(); // Keep UI usable if server is temporarily unreachable.
+                Platform.runLater(() -> updateNotificationsBadge(count));
+            } catch (IOException ex) {
+                System.getLogger(MainController.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+            }
+
+        }, "notifications-badge-thread");
+
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private void updateNotificationsBadge(int unreadCount) {
+
+        if (notificationsBadgeLabel == null) {
+            return;
+        }
+
+        boolean hasUnread = unreadCount > 0;
+        notificationsBadgeLabel.setText(String.valueOf(unreadCount));
+        notificationsBadgeLabel.setVisible(hasUnread);
+        notificationsBadgeLabel.setManaged(hasUnread);
+    }
+    
+  
 }

@@ -4,6 +4,9 @@
  */
 package com.mycompany.wishiclient.controller;
 
+import com.mycompany.wishiclient.model.Notification;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -17,6 +20,9 @@ import javafx.scene.layout.StackPane;
  * @author mohme
  */
 public class NotificationCellController {
+    
+    private static final DateTimeFormatter TIME_FORMAT =
+            DateTimeFormatter.ofPattern("MMM d, yyyy • HH:mm", Locale.ENGLISH);
 
     @FXML
     private HBox notificationRoot;
@@ -38,12 +44,27 @@ public class NotificationCellController {
     private Button openGiftVideoButton;
     @FXML
     private Button goToConfirmPurchaseButton;
+    
+    
+    
     @FXML
-    private HBox friendRequestActionsBox;
-    @FXML
-    private Button confirmFriendRequestButton;
-    @FXML
-    private Button refuseFriendRequestButton;
+    private void initialize() {
+        
+        notificationIconView.setVisible(false);
+        notificationIconView.setManaged(false);
+    }
+    
+    public void setData(Notification notification) {
+        showType(notification.getType());
+        notificationMessageLabel.setText(notification.getMessage());
+        notificationTimeLabel.setText(notification.getCreatedAt() != null
+                ? notification.getCreatedAt().format(TIME_FORMAT)
+                : "");
+
+        boolean unread = !notification.isIsRead();
+        unreadIndicatorLabel.setVisible(unread);
+        unreadIndicatorLabel.setManaged(unread);
+    }
 
     @FXML
     private void handleOpenGiftVideo(ActionEvent event) {
@@ -53,12 +74,28 @@ public class NotificationCellController {
     private void handleGoToConfirmPurchase(ActionEvent event) {
     }
 
-    @FXML
-    private void handleConfirmFriendRequest(ActionEvent event) {
+    
+    
+    
+    private void showType(String type) {
+        switch (type != null ? type : "") {
+            case "WISH_COMPLETED":
+                setHeading("Your wish is complete", "Wish complete");
+                break;
+            case "FRIEND_CONTRIBUTION":
+                setHeading("New contribution", "Friend activity");
+                break;
+            case "CONTRIBUTION_COMPLETED":
+                setHeading("A gift you joined is complete", "Gift ready");
+                break;
+            default:
+                setHeading("Notification", "Info");
+        }
     }
-
-    @FXML
-    private void handleRefuseFriendRequest(ActionEvent event) {
+    
+    private void setHeading(String title, String badge) {
+        notificationTitleLabel.setText(title);
+        notificationTypeLabel.setText(badge);
     }
     
 }

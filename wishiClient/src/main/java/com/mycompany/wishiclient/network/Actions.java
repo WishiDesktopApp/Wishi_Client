@@ -34,6 +34,12 @@ public class Actions {
     public static final String FRIEND_REQUEST_RECEIVED = "FRIEND_REQUEST_RECEIVED";
     public static final String FRIEND_REQUEST_ACCEPTED = "FRIEND_REQUEST_ACCEPTED";
     public static final String FRIEND_REMOVED = "FRIEND_REMOVED";
+    
+    public static final String GET_NOTIFICATIONS = "GET_NOTIFICATIONS";
+    public static final String GET_UNREAD_NOTIFICATION_COUNT = "GET_UNREAD_NOTIFICATION_COUNT";
+    public static final String MARK_NOTIFICATION_READ = "MARK_NOTIFICATION_READ";
+    public static final String MARK_ALL_NOTIFICATIONS_READ = "MARK_ALL_NOTIFICATIONS_READ";
+    public static final String NEW_NOTIFICATION = "NEW_NOTIFICATION";
 
     private Actions() {
     }

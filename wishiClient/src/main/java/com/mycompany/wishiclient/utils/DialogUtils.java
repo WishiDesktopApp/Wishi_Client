@@ -34,5 +34,14 @@ public class DialogUtils {
         alert.setHeaderText(message);
         return alert.showAndWait().filter(button -> button == ButtonType.OK).isPresent();
     }
+     
+      public static void showError(String message) {
+       
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Notifications Error");
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
     
 }

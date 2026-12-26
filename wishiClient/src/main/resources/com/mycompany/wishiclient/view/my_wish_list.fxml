@@ -6,12 +6,12 @@
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.VBox?>
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.Circle?>
 <?import javafx.scene.shape.SVGPath?>
-
+<?import javafx.scene.text.Font?>
 
 <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="content-scroll" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.wishiclient.controller.MyWishListController">
     <content>
@@ -62,8 +62,11 @@
                 <padding>
                     <Insets bottom="12.0" left="16.0" right="16.0" top="12.0" />
                 </padding>
-                <Label styleClass="friend-name" text="Keep the surprise." />
-                <Label styleClass="friend-email" text="Contributions and gift chats stay hidden from you until friends reveal your gift." wrapText="true" HBox.hgrow="ALWAYS" />
+                <Label styleClass="friend-name" text="Something special is brewing" />
+                <Label styleClass="friend-email" text="Just make a wish" wrapText="true" HBox.hgrow="ALWAYS">
+               <font>
+                  <Font size="16.0" />
+               </font></Label>
             </HBox>
 
             <!-- "Your wishes" title + counter -->
