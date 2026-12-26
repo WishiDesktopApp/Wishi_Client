@@ -48,9 +48,12 @@ public class MyWishListController {
             for (WishCardData wish : wishes) {
                 wishItemsFlowPane.getChildren().add(createCard(wish));
             }
-        } catch (IOException ex) {
+        } catch (Exception ex) {
             ex.printStackTrace();
-            DialogUtils.showError("Display Error", "Could not display your wish items.");
+
+            DialogUtils.showError(
+                    "Card Loading Error",
+                    ex.getClass().getSimpleName() + "\n" + ex.getMessage());
         }
         wishCountLabel.setText(wishes.size() + (wishes.size() == 1 ? " item" : " items"));
     }
@@ -60,11 +63,9 @@ public class MyWishListController {
         FXMLLoader loader = new FXMLLoader(MyWishListController.class.getResource(CARD_FXML));
         Node card = loader.load();
         ItemCardController cardController = loader.getController();
-        cardController.setData(wish , this::confirmAndRemove);
+        cardController.setData(wish, this::confirmAndRemove);
         return card;
     }
-
-   
 
     @FXML
     private void handleAddFromCatalog(ActionEvent event) {
@@ -85,8 +86,8 @@ public class MyWishListController {
                 }));
 
     }
-    
-     private void confirmAndRemove(WishCardData wish) {
+
+    private void confirmAndRemove(WishCardData wish) {
         boolean confirmed = DialogUtils.showConfirmation("Remove item",
                 "Remove \"" + wish.getItemName() + "\" from your wish list?");
         if (confirmed) {
@@ -106,8 +107,6 @@ public class MyWishListController {
                     }
                 }));
     }
-
-    
 
     private void setupHeader() {
         User currentUser = Session.getCurrentUser();

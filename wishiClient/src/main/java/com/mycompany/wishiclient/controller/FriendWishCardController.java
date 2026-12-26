@@ -1,88 +1,459 @@
 package com.mycompany.wishiclient.controller;
 
+import com.mycompany.wishiclient.model.Contribution;
 import com.mycompany.wishiclient.model.WishCardData;
+import com.mycompany.wishiclient.network.Response;
+import com.mycompany.wishiclient.service.ContributionService;
+import com.mycompany.wishiclient.utils.DialogUtils;
+
 import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDateTime;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ProgressBar;
+import javafx.scene.control.TextInputDialog;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.shape.SVGPath;
 
 public class FriendWishCardController {
 
     @FXML
     private ImageView wishImageView;
+
     @FXML
     private Label imagePlaceholderLabel;
+
     @FXML
     private Label itemNameLabel;
+
     @FXML
     private Label itemPriceLabel;
+
     @FXML
     private Label wishStatusLabel;
+
+    @FXML
+    private Label fundedSummaryLabel;
+
+    @FXML
+    private Label remainingLabel;
+
+    @FXML
+    private ProgressBar fundingProgressBar;
+
+    @FXML
+    private FlowPane contributorsFlowPane;
+
+    @FXML
+    private Label noContributorsLabel;
+
     @FXML
     private Button primaryActionButton;
+
     @FXML
     private Button secretChatButton;
 
+    private final ContributionService contributionService =
+            new ContributionService();
+
+    private WishCardData wishCardData;
+
+    private boolean fullyFunded;
+
+    private int currentUserId = -1;
+
+    private Runnable onContributionSuccess;
+
+    /**
+     * Called by the parent controller.
+     */
+    public void setCurrentUserId(int currentUserId) {
+        this.currentUserId = currentUserId;
+    }
+
+    /**
+     * Callback to refresh the parent's wish list after a successful contribution.
+     */
+    public void setOnContributionSuccess(Runnable callback) {
+        this.onContributionSuccess = callback;
+    }
+
+    /**
+     * Set wish details, then load the current funding total asynchronously.
+     */
     public void setData(WishCardData wish) {
-        itemNameLabel.setText(wish.getItemName() == null ? "" : wish.getItemName());
-        itemPriceLabel.setText(formatPrice(wish.getPrice()));
+        if (wish == null) {
+            return;
+        }
 
-        boolean fullyFunded = isFullyFunded(wish.getStatus());
+        setData(wish, BigDecimal.ZERO, List.of());
+        loadContributions(wish);
+    }
+
+    /**
+     * Set the data displayed by this card along with funding progress and contributor chips.
+     */
+    public void setData(WishCardData wish, BigDecimal totalFunded, List<String> contributorLabels) {
+
+        if (wish == null) {
+            return;
+        }
+
+        this.wishCardData = wish;
+
+        itemNameLabel.setText(
+                wish.getItemName() == null ? "" : wish.getItemName()
+        );
+
+        BigDecimal targetPrice = wish.getPrice() == null ? BigDecimal.ZERO : wish.getPrice();
+        BigDecimal funded = totalFunded == null ? BigDecimal.ZERO : totalFunded;
+
+        itemPriceLabel.setText(formatPrice(targetPrice) + " EGP");
+
+        fullyFunded = isFullyFunded(wish.getStatus())
+                || (targetPrice.compareTo(BigDecimal.ZERO) > 0 && funded.compareTo(targetPrice) >= 0);
+
+        if (fullyFunded && funded.compareTo(targetPrice) < 0) {
+            funded = targetPrice;
+        }
+
+        BigDecimal remaining = targetPrice.subtract(funded).max(BigDecimal.ZERO);
+        double progress = targetPrice.compareTo(BigDecimal.ZERO) > 0
+                ? Math.min(1.0, funded.divide(targetPrice, 4, RoundingMode.HALF_UP).doubleValue())
+                : 0.0;
+        int percent = (int) Math.round(progress * 100);
+
+        if (fundedSummaryLabel != null) {
+            fundedSummaryLabel.setText(
+                    String.format(Locale.US, "Funded: %s EGP (%d%%)", formatPrice(funded), percent)
+            );
+        }
+
+        if (remainingLabel != null) {
+            remainingLabel.setText("Remaining: " + formatPrice(remaining) + " EGP");
+        }
+
+        if (fundingProgressBar != null) {
+            fundingProgressBar.setProgress(progress);
+            fundingProgressBar.getStyleClass().removeAll("funding-progress-teal", "funding-progress-yellow");
+            fundingProgressBar.getStyleClass().add(fullyFunded ? "funding-progress-yellow" : "funding-progress-teal");
+        }
+
+        updateContributors(contributorLabels);
+
         String status = wish.getStatus();
-        wishStatusLabel.setText(fullyFunded
-                ? "Fully Funded" : status == null || status.isBlank() ? "Available" : status.replace('_', ' '));
+        wishStatusLabel.setText(
+                fullyFunded
+                        ? "Fully Funded"
+                        : status == null || status.isBlank()
+                                ? "Available"
+                                : status.replace('_', ' ')
+        );
+
+        wishStatusLabel.getStyleClass().removeAll("badge-teal", "badge-yellow");
+        primaryActionButton.getStyleClass().removeAll("btn-teal-solid", "btn-yellow");
+
         if (fullyFunded) {
-            wishStatusLabel.getStyleClass().remove("badge-teal");
             wishStatusLabel.getStyleClass().add("badge-yellow");
+            primaryActionButton.setText("Confirm Purchase & Upload Video");
+            primaryActionButton.getStyleClass().add("btn-yellow");
+        } else {
+            wishStatusLabel.getStyleClass().add("badge-teal");
+            primaryActionButton.setText("Contribute Money");
+            primaryActionButton.getStyleClass().add("btn-teal-solid");
         }
 
-        primaryActionButton.setText(fullyFunded
-                ? "Confirm Purchase & Upload Video"
-                : "Contribute Money");
-        primaryActionButton.setGraphic(createIcon(
-                "M3 9H21V22H3Z M2 6H22V9H2Z M12 6V22 "
-                + "M12 6H8.5A2.5 2.5 0 1 1 11 3.5C11 6 12 6 12 6 "
-                + "M12 6H15.5A2.5 2.5 0 1 0 13 3.5C13 6 12 6 12 6",
-                fullyFunded ? "#1E293B" : "#FFFFFF"));
-        if (fullyFunded) {
-            primaryActionButton.getStyleClass().remove("btn-teal-solid");
-            primaryActionButton.getStyleClass().add("btn-yellow");
-        }
-        secretChatButton.setGraphic(createIcon(
-                "M5 10H19V22H5Z M8 10V7A4 4 0 0 1 16 7V10 M12 14V18",
-                "#B83272"));
+        primaryActionButton.setGraphic(
+                createIcon(
+                        fullyFunded
+                                ? "M12 2L15 8L22 9L17 14L18 21L12 18L6 21L7 14L2 9L9 8Z"
+                                : "M12 5V19M5 12H19",
+                        fullyFunded ? "#1E293B" : "#FFFFFF"
+                )
+        );
+
+        secretChatButton.setGraphic(
+                createIcon(
+                        "M21 11.5A8.5 8.5 0 0 1 12.5 20H12L5 22L7 16.5A8.5 8.5 0 1 1 21 11.5Z",
+                        "#B83272"
+                )
+        );
+
         showImage(wish.getImageData());
     }
 
-    private SVGPath createIcon(String path, String color) {
-        SVGPath icon = new SVGPath();
-        icon.setContent(path);
-        icon.setStyle("-fx-fill: transparent; -fx-stroke: " + color
-                + "; -fx-stroke-width: 1.8; -fx-stroke-line-cap: round; -fx-stroke-line-join: round;");
-        icon.setScaleX(0.62);
-        icon.setScaleY(0.62);
-        return icon;
+    private void loadContributions(WishCardData wish) {
+        Task<List<Contribution>> task = new Task<>() {
+            @Override
+            protected List<Contribution> call() throws Exception {
+                return contributionService.getWishContributions(wish.getWishId());
+            }
+        };
+
+        task.setOnSucceeded(event -> {
+            List<Contribution> contributions = task.getValue();
+            BigDecimal totalFunded = BigDecimal.ZERO;
+            Set<Integer> contributorIds = new LinkedHashSet<>();
+
+            for (Contribution contribution : contributions) {
+                if (contribution.getAmount() != null) {
+                    totalFunded = totalFunded.add(contribution.getAmount());
+                }
+                contributorIds.add(contribution.getContributorId());
+            }
+
+            List<String> contributorSummary = contributorIds.isEmpty()
+                    ? List.of()
+                    : List.of(String.format(
+                            Locale.US,
+                            "%d contributor%s",
+                            contributorIds.size(),
+                            contributorIds.size() == 1 ? "" : "s"
+                    ));
+
+            setData(wish, totalFunded, contributorSummary);
+        });
+
+        task.setOnFailed(event -> {
+            Throwable error = task.getException();
+            DialogUtils.showError(
+                    "Could not load contributions",
+                    error == null || error.getMessage() == null
+                            ? "Could not load this wish's funding progress."
+                            : error.getMessage()
+            );
+        });
+
+        Thread thread = new Thread(task, "wish-contributions-" + wish.getWishId());
+        thread.setDaemon(true);
+        thread.start();
     }
 
-    private String formatPrice(BigDecimal price) {
-        return price == null ? "Price unavailable" : price.stripTrailingZeros().toPlainString() + " EGP";
+    private void updateContributors(List<String> contributorLabels) {
+        if (contributorsFlowPane == null) {
+            return;
+        }
+
+        // Keep only the static "Contributors:" label at index 0
+        if (contributorsFlowPane.getChildren().size() > 1) {
+            contributorsFlowPane.getChildren().remove(1, contributorsFlowPane.getChildren().size());
+        }
+
+        if (contributorLabels == null || contributorLabels.isEmpty()) {
+            if (noContributorsLabel != null) {
+                contributorsFlowPane.getChildren().add(noContributorsLabel);
+            }
+            return;
+        }
+
+        for (String contributor : contributorLabels) {
+            Label chip = new Label(contributor);
+            chip.getStyleClass().add("contributor-chip");
+            contributorsFlowPane.getChildren().add(chip);
+        }
+    }
+
+    @FXML
+    private void handlePrimaryAction() {
+
+        if (wishCardData == null) {
+            return;
+        }
+
+        if (fullyFunded) {
+            handleConfirmPurchase();
+            return;
+        }
+
+        if (currentUserId <= 0) {
+            DialogUtils.showError(
+                    "Contribution Error",
+                    "The current user ID has not been initialized."
+            );
+            return;
+        }
+
+        showContributionDialog();
+    }
+
+    private void showContributionDialog() {
+
+        TextInputDialog dialog = new TextInputDialog();
+
+        dialog.setTitle("Contribute Money");
+        dialog.setHeaderText(
+                "Contribute to " + wishCardData.getItemName()
+        );
+        dialog.setContentText("Enter contribution amount (EGP):");
+
+        dialog.showAndWait().ifPresent(input -> {
+
+            BigDecimal amount;
+
+            try {
+                amount = new BigDecimal(input.trim());
+            } catch (NumberFormatException ex) {
+                DialogUtils.showError(
+                        "Invalid Amount",
+                        "Please enter a valid number."
+                );
+                return;
+            }
+
+            if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+                DialogUtils.showError(
+                        "Invalid Amount",
+                        "Contribution amount must be greater than zero."
+                );
+                return;
+            }
+
+            sendContribution(amount);
+        });
+    }
+
+    private void sendContribution(BigDecimal amount) {
+
+        Contribution contribution = new Contribution(
+                0,
+                amount,
+                LocalDateTime.now(),
+                currentUserId,
+                wishCardData.getWishId()
+        );
+
+        primaryActionButton.setDisable(true);
+
+        Task<Response> task = new Task<>() {
+
+            @Override
+            protected Response call() throws Exception {
+                return contributionService.contribute(contribution);
+            }
+        };
+
+        task.setOnSucceeded(event -> {
+
+            primaryActionButton.setDisable(false);
+
+            Response response = task.getValue();
+
+            if (response != null && response.isSuccess()) {
+
+                DialogUtils.showInfo(
+                        "Contribution Successful",
+                        response.getMessage() == null
+                                || response.getMessage().isBlank()
+                                ? "Your contribution was submitted successfully."
+                                : response.getMessage()
+                );
+
+                if (onContributionSuccess != null) {
+                    onContributionSuccess.run();
+                }
+
+            } else {
+
+                DialogUtils.showError(
+                        "Contribution Failed",
+                        response == null || response.getMessage() == null
+                                ? "The contribution could not be completed."
+                                : response.getMessage()
+                );
+            }
+        });
+
+        task.setOnFailed(event -> {
+
+            primaryActionButton.setDisable(false);
+
+            Throwable error = task.getException();
+
+            DialogUtils.showError(
+                    "Connection Error",
+                    error == null || error.getMessage() == null
+                            ? "Could not send the contribution. Please try again."
+                            : error.getMessage()
+            );
+        });
+
+        Thread thread = new Thread(task);
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private void handleConfirmPurchase() {
+
+        boolean confirmed = DialogUtils.showConfirmation(
+                "Confirm Purchase",
+                "This wish is fully funded. Do you want to continue with the purchase confirmation?"
+        );
+
+        if (confirmed) {
+            DialogUtils.showInfo(
+                    "Purchase",
+                    "Purchase confirmation and video upload will be implemented here."
+            );
+        }
+    }
+
+    @FXML
+    private void handleOpenSecretChat() {
+
+        DialogUtils.showInfo(
+                "Secret Chat",
+                "Secret chat will be implemented here."
+        );
     }
 
     private boolean isFullyFunded(String status) {
+
         if (status == null) {
             return false;
         }
-        String normalized = status.trim().replace('-', '_').replace(' ', '_').toUpperCase(Locale.ROOT);
-        return normalized.equals("FUNDED") || normalized.equals("FULLY_FUNDED");
+
+        String normalized = status.trim()
+                .toUpperCase(Locale.ROOT)
+                .replace(' ', '_');
+
+        return normalized.equals("FULLY_FUNDED")
+                || normalized.equals("FULLYFUNDED");
+    }
+
+    private String formatPrice(BigDecimal price) {
+
+        if (price == null) {
+            return "0.00";
+        }
+
+        return String.format(Locale.US, "%.2f", price);
+    }
+
+    private SVGPath createIcon(String path, String fillColor) {
+
+        SVGPath icon = new SVGPath();
+        icon.setContent(path);
+        icon.setStyle("-fx-fill: " + fillColor + ";");
+        icon.setScaleX(0.75);
+        icon.setScaleY(0.75);
+
+        return icon;
     }
 
     private void showImage(byte[] imageData) {
+
         if (imageData == null || imageData.length == 0) {
             setShown(wishImageView, false);
             setShown(imagePlaceholderLabel, true);
@@ -90,9 +461,21 @@ public class FriendWishCardController {
         }
 
         try {
-            wishImageView.setImage(new Image(new ByteArrayInputStream(imageData)));
+            Image image = new Image(
+                    new ByteArrayInputStream(imageData)
+            );
+
+            if (image.isError()) {
+                setShown(wishImageView, false);
+                setShown(imagePlaceholderLabel, true);
+                return;
+            }
+
+            wishImageView.setImage(image);
+
             setShown(wishImageView, true);
             setShown(imagePlaceholderLabel, false);
+
         } catch (IllegalArgumentException ex) {
             setShown(wishImageView, false);
             setShown(imagePlaceholderLabel, true);
@@ -102,13 +485,5 @@ public class FriendWishCardController {
     private void setShown(Node node, boolean shown) {
         node.setVisible(shown);
         node.setManaged(shown);
-    }
-
-    @FXML
-    private void handlePrimaryAction() {
-    }
-
-    @FXML
-    private void handleOpenSecretChat() {
     }
 }
