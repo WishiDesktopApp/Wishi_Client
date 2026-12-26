@@ -3,6 +3,7 @@ package com.mycompany.wishiclient.controller;
 
 import com.mycompany.wishiclient.App;
 import com.mycompany.wishiclient.model.ChatMessageData;
+import com.mycompany.wishiclient.model.ChatRoomSummary;
 import com.mycompany.wishiclient.model.User;
 import com.mycompany.wishiclient.network.Actions;
 import com.mycompany.wishiclient.network.ClientConnection;
@@ -268,6 +269,24 @@ public class MainController implements Initializable {
         showPage(
                 "chats",
                 navChatsButton);
+    }
+
+    /**
+     * Opens the Chats screen and jumps straight to the given chat room.
+     */
+    public static void openChatRoom(ChatRoomSummary room) {
+
+        if (instance == null || room == null) {
+            return;
+        }
+
+        instance.showPage(
+                "chats",
+                instance.navChatsButton);
+
+        if (instance.activeChatsController != null) {
+            instance.activeChatsController.openRoomDirectly(room);
+        }
     }
 
     public void updateChatsBadge(int unreadCount) {

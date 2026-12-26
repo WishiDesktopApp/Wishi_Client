@@ -1,7 +1,11 @@
 package com.mycompany.wishiclient.controller;
 
+import com.mycompany.wishiclient.model.ChatRequestData;
+import com.mycompany.wishiclient.model.ChatRoomSummary;
 import com.mycompany.wishiclient.model.Contribution;
 import com.mycompany.wishiclient.model.WishCardData;
+import com.mycompany.wishiclient.network.Actions;
+import com.mycompany.wishiclient.network.ClientConnection;
 import com.mycompany.wishiclient.network.Response;
 import com.mycompany.wishiclient.service.ContributionService;
 import com.mycompany.wishiclient.utils.DialogUtils;
@@ -22,6 +26,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TextInputDialog;
+import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.FlowPane;
@@ -65,6 +70,8 @@ public class FriendWishCardController {
     @FXML
     private Button secretChatButton;
 
+    private static final int MIN_SECRET_CHAT_CONTRIBUTORS = 3;
+
     private final ContributionService contributionService =
             new ContributionService();
 
@@ -98,7 +105,7 @@ public class FriendWishCardController {
             return;
         }
 
-        setData(wish, BigDecimal.ZERO, List.of());
+        setData(wish, BigDecimal.ZERO, List.of(), false);
         loadContributions(wish);
     }
 
@@ -106,6 +113,14 @@ public class FriendWishCardController {
      * Set the data displayed by this card along with funding progress and contributor chips.
      */
     public void setData(WishCardData wish, BigDecimal totalFunded, List<String> contributorLabels) {
+        setData(wish, totalFunded, contributorLabels, false);
+    }
+
+    private void setData(
+            WishCardData wish,
+            BigDecimal totalFunded,
+            List<String> contributorLabels,
+            boolean secretChatUnlocked) {
 
         if (wish == null) {
             return;
@@ -191,7 +206,20 @@ public class FriendWishCardController {
                 )
         );
 
+        updateSecretChatState(secretChatUnlocked);
         showImage(wish.getImageData());
+    }
+
+    private void updateSecretChatState(boolean unlocked) {
+        if (secretChatButton == null) {
+            return;
+        }
+        secretChatButton.setVisible(true);
+        secretChatButton.setManaged(true);
+        secretChatButton.setDisable(!unlocked);
+        secretChatButton.setTooltip(unlocked
+                ? null
+                : new Tooltip("Unlocks after more than 2 different contributors chip in (and you contribute)."));
     }
 
     private void loadContributions(WishCardData wish) {
@@ -223,7 +251,11 @@ public class FriendWishCardController {
                             contributorIds.size() == 1 ? "" : "s"
                     ));
 
-            setData(wish, totalFunded, contributorSummary);
+            boolean secretChatUnlocked = contributorIds.size() >= MIN_SECRET_CHAT_CONTRIBUTORS
+                    && currentUserId > 0
+                    && contributorIds.contains(currentUserId);
+
+            setData(wish, totalFunded, contributorSummary, secretChatUnlocked);
         });
 
         task.setOnFailed(event -> {
@@ -411,11 +443,55 @@ public class FriendWishCardController {
 
     @FXML
     private void handleOpenSecretChat() {
+        if (wishCardData == null || wishCardData.getWishId() <= 0) {
+            return;
+        }
 
-        DialogUtils.showInfo(
-                "Secret Chat",
-                "Secret chat will be implemented here."
-        );
+        secretChatButton.setDisable(true);
+        int wishId = wishCardData.getWishId();
+
+        Task<Response> task = new Task<>() {
+            @Override
+            protected Response call() throws Exception {
+                return ClientConnection.sendRequest(
+                        Actions.OPEN_WISH_CHAT,
+                        new ChatRequestData(0, wishId, 0, null));
+            }
+        };
+
+        task.setOnSucceeded(event -> {
+            secretChatButton.setDisable(false);
+            Response response = task.getValue();
+            if (response != null && response.isSuccess()) {
+                ChatRoomSummary room = ClientConnection.fromJson(
+                        response.getData(),
+                        ChatRoomSummary.class);
+                if (room != null) {
+                    MainController.openChatRoom(room);
+                } else {
+                    DialogUtils.showError("Secret Chat", "Server returned an empty chat room.");
+                }
+            } else {
+                String msg = response != null && response.getMessage() != null && !response.getMessage().isBlank()
+                        ? response.getMessage()
+                        : "Could not open secret chat.";
+                DialogUtils.showError("Secret Chat", msg);
+            }
+        });
+
+        task.setOnFailed(event -> {
+            secretChatButton.setDisable(false);
+            Throwable error = task.getException();
+            DialogUtils.showError(
+                    "Connection Error",
+                    error == null || error.getMessage() == null
+                            ? "Could not open secret chat. Please try again."
+                            : error.getMessage());
+        });
+
+        Thread thread = new Thread(task, "open-secret-chat-" + wishId);
+        thread.setDaemon(true);
+        thread.start();
     }
 
     private boolean isFullyFunded(String status) {
