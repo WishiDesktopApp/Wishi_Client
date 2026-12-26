@@ -38,11 +38,7 @@
         <!-- 2) A friend's wish is fully funded: go to the confirm purchase screen -->
         <Button fx:id="goToConfirmPurchaseButton" managed="false" onAction="#handleGoToConfirmPurchase" styleClass="btn-yellow" text="Go to Confirm Purchase" visible="false" />
 
-        <!-- 3) A friend request was received: confirm or refuse -->
-        <HBox fx:id="friendRequestActionsBox" alignment="CENTER_RIGHT" managed="false" spacing="8.0" visible="false">
-            <Button fx:id="confirmFriendRequestButton" onAction="#handleConfirmFriendRequest" styleClass="btn-primary" text="Confirm" />
-            <Button fx:id="refuseFriendRequestButton" onAction="#handleRefuseFriendRequest" styleClass="btn-outline" text="Refuse" />
-        </HBox>
+        
 
     </StackPane>
 </HBox>
