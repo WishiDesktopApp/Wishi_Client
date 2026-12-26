@@ -7,6 +7,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.TextFlow?>
 
 <!-- Layout of ONE notification. All values come from the DB later.
      The right side shows only ONE of the three action variants. -->
@@ -25,7 +26,7 @@
             <Label fx:id="notificationTypeLabel" styleClass="badge-teal" />
             <Label fx:id="unreadIndicatorLabel" managed="false" styleClass="badge-yellow" text="●" visible="false" />
         </HBox>
-        <Label fx:id="notificationMessageLabel" styleClass="friend-email" wrapText="true" />
+        <TextFlow fx:id="notificationMessageFlow" />
         <Label fx:id="notificationTimeLabel" styleClass="brand-subtitle" />
     </VBox>
 

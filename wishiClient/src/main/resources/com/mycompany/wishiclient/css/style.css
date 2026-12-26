@@ -1295,3 +1295,13 @@
     -fx-text-fill: #FFFFFF;
 }
 
+.notification-message {
+    -fx-font-size: 12px;
+    -fx-fill: #64748B;
+}
+
+.notification-owner {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-fill: #1E293B;
+}

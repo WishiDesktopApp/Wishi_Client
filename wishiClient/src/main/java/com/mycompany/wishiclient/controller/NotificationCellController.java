@@ -7,6 +7,7 @@ package com.mycompany.wishiclient.controller;
 import com.mycompany.wishiclient.model.Notification;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import java.util.regex.Pattern;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -14,6 +15,8 @@ import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
+import javafx.scene.text.Text;
+import javafx.scene.text.TextFlow;
 
 /**
  *
@@ -23,6 +26,8 @@ public class NotificationCellController {
     
     private static final DateTimeFormatter TIME_FORMAT =
             DateTimeFormatter.ofPattern("MMM d, yyyy • HH:mm", Locale.ENGLISH);
+    
+    private static final String BOLD_MARKER = "**";
 
     @FXML
     private HBox notificationRoot;
@@ -34,8 +39,7 @@ public class NotificationCellController {
     private Label notificationTypeLabel;
     @FXML
     private Label unreadIndicatorLabel;
-    @FXML
-    private Label notificationMessageLabel;
+
     @FXML
     private Label notificationTimeLabel;
     @FXML
@@ -44,6 +48,8 @@ public class NotificationCellController {
     private Button openGiftVideoButton;
     @FXML
     private Button goToConfirmPurchaseButton;
+    @FXML
+    private TextFlow notificationMessageFlow;
     
     
     
@@ -56,7 +62,7 @@ public class NotificationCellController {
     
     public void setData(Notification notification) {
         showType(notification.getType());
-        notificationMessageLabel.setText(notification.getMessage());
+        showMessage(notification.getMessage());
         notificationTimeLabel.setText(notification.getCreatedAt() != null
                 ? notification.getCreatedAt().format(TIME_FORMAT)
                 : "");
@@ -96,6 +102,18 @@ public class NotificationCellController {
     private void setHeading(String title, String badge) {
         notificationTitleLabel.setText(title);
         notificationTypeLabel.setText(badge);
+    }
+    
+    private void showMessage(String message) {
+        String[] parts = (message != null ? message : "").split(Pattern.quote(BOLD_MARKER), -1);
+
+        notificationMessageFlow.getChildren().clear();
+        for (int i = 0; i < parts.length; i++) {
+            Text text = new Text(parts[i]);
+            // Every second part was between two markers
+            text.getStyleClass().add(i % 2 == 1 ? "notification-owner" : "notification-message");
+            notificationMessageFlow.getChildren().add(text);
+        }
     }
     
 }
