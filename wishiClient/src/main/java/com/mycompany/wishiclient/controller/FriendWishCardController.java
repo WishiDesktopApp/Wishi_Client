@@ -10,8 +10,10 @@ import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
@@ -68,6 +70,8 @@ public class FriendWishCardController {
 
     private WishCardData wishCardData;
 
+    private boolean fullyFunded;
+
     private int currentUserId = -1;
 
     private Runnable onContributionSuccess;
@@ -87,10 +91,15 @@ public class FriendWishCardController {
     }
 
     /**
-     * Set the data displayed by this card (defaults to 0 funded if not provided).
+     * Set wish details, then load the current funding total asynchronously.
      */
     public void setData(WishCardData wish) {
+        if (wish == null) {
+            return;
+        }
+
         setData(wish, BigDecimal.ZERO, List.of());
+        loadContributions(wish);
     }
 
     /**
@@ -113,7 +122,7 @@ public class FriendWishCardController {
 
         itemPriceLabel.setText(formatPrice(targetPrice) + " EGP");
 
-        boolean fullyFunded = isFullyFunded(wish.getStatus())
+        fullyFunded = isFullyFunded(wish.getStatus())
                 || (targetPrice.compareTo(BigDecimal.ZERO) > 0 && funded.compareTo(targetPrice) >= 0);
 
         if (fullyFunded && funded.compareTo(targetPrice) < 0) {
@@ -185,6 +194,53 @@ public class FriendWishCardController {
         showImage(wish.getImageData());
     }
 
+    private void loadContributions(WishCardData wish) {
+        Task<List<Contribution>> task = new Task<>() {
+            @Override
+            protected List<Contribution> call() throws Exception {
+                return contributionService.getWishContributions(wish.getWishId());
+            }
+        };
+
+        task.setOnSucceeded(event -> {
+            List<Contribution> contributions = task.getValue();
+            BigDecimal totalFunded = BigDecimal.ZERO;
+            Set<Integer> contributorIds = new LinkedHashSet<>();
+
+            for (Contribution contribution : contributions) {
+                if (contribution.getAmount() != null) {
+                    totalFunded = totalFunded.add(contribution.getAmount());
+                }
+                contributorIds.add(contribution.getContributorId());
+            }
+
+            List<String> contributorSummary = contributorIds.isEmpty()
+                    ? List.of()
+                    : List.of(String.format(
+                            Locale.US,
+                            "%d contributor%s",
+                            contributorIds.size(),
+                            contributorIds.size() == 1 ? "" : "s"
+                    ));
+
+            setData(wish, totalFunded, contributorSummary);
+        });
+
+        task.setOnFailed(event -> {
+            Throwable error = task.getException();
+            DialogUtils.showError(
+                    "Could not load contributions",
+                    error == null || error.getMessage() == null
+                            ? "Could not load this wish's funding progress."
+                            : error.getMessage()
+            );
+        });
+
+        Thread thread = new Thread(task, "wish-contributions-" + wish.getWishId());
+        thread.setDaemon(true);
+        thread.start();
+    }
+
     private void updateContributors(List<String> contributorLabels) {
         if (contributorsFlowPane == null) {
             return;
@@ -216,7 +272,7 @@ public class FriendWishCardController {
             return;
         }
 
-        if (isFullyFunded(wishCardData.getStatus())) {
+        if (fullyFunded) {
             handleConfirmPurchase();
             return;
         }
