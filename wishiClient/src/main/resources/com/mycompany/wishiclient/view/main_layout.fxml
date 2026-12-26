@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<BorderPane fx:id="mainBorderPane" prefHeight="760.0" prefWidth="1240.0" styleClass="app-root" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.wishiclient.controller.MainController">
+
+    <!-- ==================== LEFT PERSISTENT SIDEBAR ==================== -->
+    <left>
+        <VBox fx:id="sidebar" prefWidth="240.0" spacing="12.0" styleClass="sidebar">
+            <padding>
+                <Insets bottom="16.0" left="12.0" right="12.0" top="16.0" />
+            </padding>
+
+            <!-- Logo -->
+            <ImageView fx:id="brandLogoImageView" fitHeight="104.0" fitWidth="104.0" pickOnBounds="true" preserveRatio="true">
+                <image>
+                    <Image url="@../image/logo.png" />
+                </image>
+            </ImageView>
+
+            <Label styleClass="nav-section-title" text="WORKSPACE" />
+
+            <!-- Navigation buttons -->
+            <VBox spacing="6.0">
+                <Button fx:id="navMyWishListButton" alignment="CENTER_LEFT" graphicTextGap="10.0" maxWidth="1.7976931348623157E308" onAction="#handleShowMyWishList" styleClass="nav-button" text="My Wish List">
+                    <graphic><SVGPath content="M3 5H13V14H3Z M6 5V4A2 2 0 0 1 10 4V5 M6 9H10" styleClass="sidebar-icon, sidebar-icon-wishlist" /></graphic>
+                </Button>
+
+                <Button fx:id="navProductCatalogButton" alignment="CENTER_LEFT" graphicTextGap="10.0" maxWidth="1.7976931348623157E308" onAction="#handleShowProductCatalog" styleClass="nav-button" text="Product Category">
+                    <graphic><SVGPath content="M2 2H7V7H2Z M9 2H14V7H9Z M2 9H7V14H2Z M9 9H14V14H9Z" styleClass="sidebar-icon, sidebar-icon-catalog" /></graphic>
+                </Button>
+
+                <!-- Friends & Requests + request counter badge -->
+                <StackPane>
+                    <Button fx:id="navFriendsButton" alignment="CENTER_LEFT" graphicTextGap="10.0" maxWidth="1.7976931348623157E308" onAction="#handleShowFriends" styleClass="nav-button" text="Friends &amp; Requests">
+                        <graphic><SVGPath content="M5 7A2 2 0 1 0 5 3A2 2 0 0 0 5 7 M1.5 14C1.5 11 3 9.5 5 9.5C7 9.5 8.5 11 8.5 14 M10 4A2 2 0 1 1 10 8 M10 10C12.5 10 14 11.5 14 14" styleClass="sidebar-icon, sidebar-icon-friends" /></graphic>
+                    </Button>
+                    <Label fx:id="friendRequestsBadgeLabel" managed="false" mouseTransparent="true" styleClass="badge-yellow" visible="false" StackPane.alignment="CENTER_RIGHT">
+                        <StackPane.margin>
+                            <Insets right="10.0" />
+                        </StackPane.margin>
+                    </Label>
+                </StackPane>
+
+                <Button fx:id="navFriendsWishListsButton" alignment="CENTER_LEFT" graphicTextGap="10.0" maxWidth="1.7976931348623157E308" onAction="#handleShowFriendsWishLists" styleClass="nav-button" text="Friends' Wish Lists">
+                    <graphic><SVGPath content="M8 14C8 14 2 10 2 6.5C2 3.5 5.5 2.5 8 5C10.5 2.5 14 3.5 14 6.5C14 10 8 14 8 14Z" styleClass="sidebar-icon, sidebar-icon-friend-wishes" /></graphic>
+                </Button>
+ <!-- Chats & Secret Groups + unread chats counter badge -->
+                    <StackPane>
+                        <Button fx:id="navChatsButton" alignment="CENTER_LEFT" graphicTextGap="10.0" maxWidth="1.7976931348623157E308" onAction="#handleShowChats"
+    			styleClass="nav-button" text="Chats &amp; Secret Groups">
+                            <graphic><SVGPath content="M2 3H14V11H7L3 14V11H2Z" styleClass="sidebar-icon, sidebar-icon-chats" /></graphic>
+                        </Button>
+    			<Label fx:id="chatsBadgeLabel" managed="false" mouseTransparent="true" styleClass="badge-yellow" visible="false" StackPane.alignment="CENTER_RIGHT">
+                            <StackPane.margin>
+    				<Insets right="10.0" />
+                            </StackPane.margin>
+    			</Label>
+                    </StackPane>
+                <!-- Notifications + counter badge -->
+                <StackPane>
+                    <Button fx:id="navNotificationsButton" alignment="CENTER_LEFT" graphicTextGap="10.0" maxWidth="1.7976931348623157E308" onAction="#handleShowNotifications" styleClass="nav-button" text="Notifications">
+                        <graphic><SVGPath content="M8 2C5.5 2 4 4 4 7V10L2.5 12H13.5L12 10V7C12 4 10.5 2 8 2Z M6.5 14H9.5" styleClass="sidebar-icon, sidebar-icon-notifications" /></graphic>
+                    </Button>
+                    <Label fx:id="notificationsBadgeLabel" managed="false" mouseTransparent="true" styleClass="badge-yellow" visible="false" StackPane.alignment="CENTER_RIGHT">
+                        <StackPane.margin>
+                            <Insets right="10.0" />
+                        </StackPane.margin>
+                    </Label>
+                </StackPane>
+            </VBox>
+
+            <Region VBox.vgrow="ALWAYS" />
+
+            <!-- Logged-in user card -->
+            <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="card">
+                <padding>
+                    <Insets bottom="8.0" left="8.0" right="8.0" top="8.0" />
+                </padding>
+                <Label fx:id="userInitialsLabel" styleClass="avatar-teal" text="NE" />
+                <VBox spacing="2.0">
+                    <Label fx:id="userNameLabel" styleClass="friend-name" text="User Name" />
+                    <Label fx:id="userEmailLabel" styleClass="friend-email" text="user@example.com" />
+                </VBox>
+            </HBox>
+
+            <Button fx:id="navMyProfileButton" graphicTextGap="10.0" maxWidth="1.7976931348623157E308" onAction="#handleShowMyProfile" styleClass="btn-outline" text="My Profile">
+                <graphic><SVGPath content="M8 8A2.5 2.5 0 1 0 8 3A2.5 2.5 0 0 0 8 8 M3 14C3 11 4.8 9.5 8 9.5C11.2 9.5 13 11 13 14" styleClass="sidebar-icon, sidebar-icon-profile" /></graphic>
+            </Button>
+
+            <Button fx:id="signOutButton" graphicTextGap="10.0" maxWidth="1.7976931348623157E308" onAction="#handleSignOut" styleClass="btn-outline" text="Sign Out">
+                <graphic><SVGPath content="M7 2H13V14H7 M2 8H10 M7 5L10 8L7 11" styleClass="sidebar-icon, sidebar-icon-sign-out" /></graphic>
+            </Button>
+        </VBox>
+    </left>
+
+    <!-- ==================== CENTER CONTENT AREA ==================== -->
+    <center>
+        <StackPane fx:id="contentPane" styleClass="content-area" />
+    </center>
+
+</BorderPane>

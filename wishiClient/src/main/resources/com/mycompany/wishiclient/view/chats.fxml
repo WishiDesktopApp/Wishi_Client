@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox styleClass="app-root" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.wishiclient.controller.ChatsController">
+    <padding>
+        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+    </padding>
+
+    <HBox styleClass="chat-shell" VBox.vgrow="ALWAYS">
+
+        <!-- ==================== LEFT CONVERSATIONS PANEL ==================== -->
+        <VBox minWidth="240.0" prefWidth="280.0" maxWidth="300.0" spacing="14.0" styleClass="chat-conversations-pane">
+            <padding>
+                <Insets bottom="18.0" left="18.0" right="18.0" top="20.0" />
+            </padding>
+
+            <VBox spacing="4.0">
+                <Label styleClass="chat-kicker" text="SCR-07 &amp; SCR-08 • MESSAGING" />
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <Label styleClass="page-title" text="Conversations" />
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Button fx:id="newChatButton" onAction="#handleNewChat" styleClass="chat-new-button" text="+ New Chat" />
+                </HBox>
+            </VBox>
+
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="content-scroll" VBox.vgrow="ALWAYS">
+                <content>
+                    <VBox fx:id="conversationsListBox" spacing="10.0">
+                        <padding>
+                            <Insets right="2.0" />
+                        </padding>
+                    </VBox>
+                </content>
+            </ScrollPane>
+        </VBox>
+
+        <!-- ==================== RIGHT ACTIVE THREAD PANEL ==================== -->
+        <VBox styleClass="chat-thread-pane" HBox.hgrow="ALWAYS">
+
+            <!-- Thread Header + Secret Banner -->
+            <VBox spacing="12.0" styleClass="chat-thread-header">
+                <padding>
+                    <Insets bottom="16.0" left="22.0" right="22.0" top="18.0" />
+                </padding>
+
+                <VBox spacing="4.0">
+                    <Label fx:id="chatHeaderTitleLabel" styleClass="chat-thread-title" text="Select a conversation" wrapText="true" />
+                    <Label fx:id="chatParticipantsLabel" styleClass="chat-thread-subtitle" text="Choose a private friend chat or secret wish group from the left." wrapText="true" />
+                </VBox>
+
+                <!-- Owner Excluded Yellow Warning Banner (Secret Gift Groups only) -->
+                <HBox fx:id="secretModeBanner" alignment="CENTER_LEFT" managed="false" spacing="12.0" styleClass="chat-secret-banner" visible="false">
+                    <padding>
+                        <Insets bottom="11.0" left="14.0" right="14.0" top="11.0" />
+                    </padding>
+                    <Label styleClass="chat-secret-icon" text="!" />
+                    <Label fx:id="secretBannerTextLabel" styleClass="chat-secret-banner-text" text="Owner Strictly Excluded: Wish owner cannot view, join, or be invited to this secret coordination chat." wrapText="true" HBox.hgrow="ALWAYS" />
+                    <Label styleClass="badge-pink" text="Secret Mode" />
+                </HBox>
+            </VBox>
+
+            <!-- Messages List Area -->
+            <ScrollPane fx:id="messagesScrollPane" fitToWidth="true" hbarPolicy="NEVER" styleClass="chat-messages-scroll" VBox.vgrow="ALWAYS">
+                <content>
+                    <VBox fx:id="messagesContainer" spacing="14.0">
+                        <padding>
+                            <Insets bottom="20.0" left="22.0" right="22.0" top="20.0" />
+                        </padding>
+                    </VBox>
+                </content>
+            </ScrollPane>
+
+            <!-- Message Composer Bar -->
+            <HBox alignment="CENTER" spacing="10.0" styleClass="chat-composer-bar">
+                <padding>
+                    <Insets bottom="14.0" left="20.0" right="20.0" top="14.0" />
+                </padding>
+                <TextField fx:id="messageInputField" onAction="#handleSendMessage" promptText="Write a message..." styleClass="chat-input" HBox.hgrow="ALWAYS" />
+                <Button fx:id="sendMessageButton" onAction="#handleSendMessage" styleClass="chat-send-btn" text="Send" />
+            </HBox>
+        </VBox>
+
+    </HBox>
+</VBox>

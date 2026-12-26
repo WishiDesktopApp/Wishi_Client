@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Content of the Product Catalog screen only.
+     The sidebar belongs to the main shell (MainController), this file is loaded into its contentPane. -->
+<ScrollPane fitToWidth="true" styleClass="content-scroll" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.wishiclient.controller.ProductCategoryController">
+    <VBox spacing="16.0" styleClass="content-area">
+        <padding>
+            <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+        </padding>
+
+        <!-- Header: title + search + category filter -->
+        <HBox alignment="CENTER_LEFT" minHeight="-Infinity" spacing="10.0" styleClass="header-card">
+            <padding>
+                <Insets bottom="14.0" left="16.0" right="16.0" top="14.0" />
+            </padding>
+
+            <VBox spacing="6.0" HBox.hgrow="NEVER">
+                <Label styleClass="badge-teal" text="SCR-03 • Server-Managed Product Catalog (BR-08)" />
+                <Label styleClass="page-title" text="Browse Catalog &amp; Add Wishes" />
+            </VBox>
+
+            <Region HBox.hgrow="ALWAYS" />
+
+            <TextField fx:id="searchProductField" onKeyReleased="#handleSearchProduct" prefWidth="220.0" promptText="Search products..." styleClass="search-field" />
+            <ComboBox fx:id="categoryFilterComboBox" onAction="#handleFilterCategory" prefWidth="160.0" promptText="All Categories" />
+        </HBox>
+
+        <!-- Product cards. Empty on purpose: one card is added per product from the DB.
+             The layout of one card is in product-card.fxml -->
+        <FlowPane fx:id="productCardsFlowPane" hgap="16.0" vgap="16.0" />
+
+    </VBox>
+</ScrollPane>

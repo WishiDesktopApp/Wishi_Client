@@ -1,0 +1,1297 @@
+/* ============================================================================
+ * i-Wish (wishi) — Complete Client Application Stylesheet (JavaFX CSS)
+ * Covers: MainLayout.fxml, MyWishListView.fxml, WishItemCard.fxml, FriendsView.fxml,
+ *         LoginView.fxml, RegisterView.fxml, ProfileView.fxml
+ * Brand Palette:
+ *   - Primary Teal:     #3EC1C5  (hover: #31AEB2, dark text: #147B7F)
+ *   - Primary Sky Blue: #0EA5E9
+ *   - Primary Yellow:   #FFD24D  (hover: #F5C638, dark text: #8A5200)
+ *   - Secondary Pink:   #E83C8C / #F7B6D2 (subtle accents)
+ *   - Surfaces:         #FAFAFC (canvas), #FFFFFF (cards), #E2E8F0 (borders)
+ *   - Typography:       #1E293B (primary), #64748B (muted)
+ * ============================================================================ */
+
+/* ----------------------------------------------------------------------------
+ * 1. ROOT & SCROLL CONTAINERS
+ * ---------------------------------------------------------------------------- */
+.root,
+.app-root {
+    -fx-font-family: "Segoe UI", "Inter", "System", sans-serif;
+    -fx-font-size: 13px;
+    -fx-background-color: #FAFAFC;
+    -fx-text-fill: #1E293B;
+}
+
+.content-area {
+    -fx-background-color: #FAFAFC;
+}
+
+.content-scroll,
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
+}
+
+.content-scroll > .viewport,
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+/* Clean thin scrollbars */
+.scroll-bar:vertical,
+.scroll-bar:horizontal {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar:vertical .thumb,
+.scroll-bar:horizontal .thumb {
+    -fx-background-color: #CBD5E1;
+    -fx-background-radius: 8px;
+}
+
+.scroll-bar:vertical .thumb:hover,
+.scroll-bar:horizontal .thumb:hover {
+    -fx-background-color: #94A3B8;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.separator .line {
+    -fx-border-color: #E2E8F0;
+    -fx-border-width: 1px 0 0 0;
+}
+
+/* ----------------------------------------------------------------------------
+ * 2. PERSISTENT LEFT SIDEBAR (MainLayout.fxml)
+ * ---------------------------------------------------------------------------- */
+.sidebar {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: transparent #E2E8F0 transparent transparent;
+    -fx-border-width: 0 1px 0 0;
+}
+
+.brand-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #3EC1C5;
+}
+
+.brand-subtitle {
+    -fx-font-size: 11px;
+    -fx-text-fill: #64748B;
+}
+
+.nav-section-title {
+    -fx-font-size: 10px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #94A3B8;
+    -fx-padding: 8px 6px 2px 6px;
+}
+
+.sidebar-icon {
+    -fx-fill: transparent;
+    -fx-stroke: #3EC1C5;
+    -fx-stroke-width: 1.35px;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+
+.nav-button-active .sidebar-icon {
+    -fx-stroke: #3EC1C5;
+}
+
+.sidebar-icon-wishlist,
+.sidebar-icon-sign-out {
+    -fx-stroke: #E83C8C;
+}
+
+.sidebar-icon-catalog {
+    -fx-stroke: #3EC1C5;
+}
+
+.sidebar-icon-friends,
+.sidebar-icon-notifications {
+    -fx-stroke: #FF9A00;
+}
+
+.sidebar-icon-friend-wishes {
+    -fx-stroke: #FFD24D;
+}
+
+.sidebar-icon-chats,
+.sidebar-icon-profile {
+    -fx-stroke: #F7B6D2;
+}
+
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #475569;
+    -fx-font-size: 13px;
+    -fx-font-weight: 700;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 10px 14px;
+    -fx-background-radius: 12px;
+    -fx-border-radius: 12px;
+    -fx-border-color: transparent;
+    -fx-border-width: 1px;
+    -fx-cursor: hand;
+}
+
+.nav-button:hover {
+    -fx-background-color: #F1F5F9;
+    -fx-text-fill: #0F172A;
+}
+
+.nav-button-active {
+    -fx-background-color: rgba(62, 193, 197, 0.16);
+    -fx-text-fill: #147B7F;
+    -fx-border-color: rgba(62, 193, 197, 0.45);
+    -fx-border-width: 1px;
+    -fx-border-radius: 12px;
+    -fx-background-radius: 12px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 10px 14px;
+    -fx-font-size: 13px;
+    -fx-font-weight: 700;
+}
+
+/* ----------------------------------------------------------------------------
+ * 3. CARDS, WISH ITEM CARD & CONTAINERS
+ * ---------------------------------------------------------------------------- */
+.header-card {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E2E8F0;
+    -fx-border-width: 1px;
+    -fx-background-radius: 18px;
+    -fx-border-radius: 18px;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.04), 10, 0, 0, 2);
+}
+
+.card,
+#wishCardRoot {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E2E8F0;
+    -fx-border-width: 1px;
+    -fx-background-radius: 16px;
+    -fx-border-radius: 16px;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.04), 8, 0, 0, 2);
+}
+
+.card:hover,
+#wishCardRoot:hover {
+    -fx-border-color: #3EC1C5;
+}
+
+.card-highlight-yellow {
+    -fx-background-color: #FFFDF5;
+    -fx-border-color: #FFD24D;
+    -fx-border-width: 1.5px;
+    -fx-background-radius: 16px;
+    -fx-border-radius: 16px;
+}
+
+.user-row {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E2E8F0;
+    -fx-border-width: 1px;
+    -fx-background-radius: 14px;
+    -fx-border-radius: 14px;
+}
+
+/* ----------------------------------------------------------------------------
+ * 4. BADGES, AVATARS & TYPOGRAPHY
+ * ---------------------------------------------------------------------------- */
+.page-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #1E293B;
+}
+
+.card-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #1E293B;
+}
+
+.friend-name,
+#itemNameLabel {
+    -fx-font-size: 14px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #1E293B;
+}
+
+.friend-email,
+#itemDescriptionLabel,
+#wishStatusLabel {
+    -fx-font-size: 12px;
+    -fx-text-fill: #64748B;
+}
+
+.status-accepted-text,
+#itemPriceLabel {
+    -fx-font-size: 13px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #0EA5E9;
+}
+
+.badge-teal,
+#categoryLabel {
+    -fx-background-color: rgba(62, 193, 197, 0.16);
+    -fx-text-fill: #147B7F;
+    -fx-font-size: 11px;
+    -fx-font-weight: 800;
+    -fx-padding: 3px 10px;
+    -fx-background-radius: 999px;
+}
+
+.badge-yellow,
+#giftRevealedLabel {
+    -fx-background-color: #FFD24D;
+    -fx-text-fill: #1E293B;
+    -fx-font-size: 11px;
+    -fx-font-weight: 800;
+    -fx-padding: 2px 8px;
+    -fx-background-radius: 999px;
+}
+
+.badge-pink {
+    -fx-background-color: rgba(247, 182, 210, 0.35);
+    -fx-text-fill: #B83272;
+    -fx-font-size: 11px;
+    -fx-font-weight: 700;
+    -fx-padding: 3px 10px;
+    -fx-background-radius: 999px;
+}
+
+.avatar-teal {
+    -fx-background-color: #3EC1C5;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 13px;
+    -fx-font-weight: 800;
+    -fx-background-radius: 999px;
+    -fx-min-width: 38px;
+    -fx-min-height: 38px;
+    -fx-alignment: CENTER;
+}
+
+.avatar-yellow {
+    -fx-background-color: #FFD24D;
+    -fx-text-fill: #1E293B;
+    -fx-font-size: 13px;
+    -fx-font-weight: 800;
+    -fx-background-radius: 999px;
+    -fx-min-width: 38px;
+    -fx-min-height: 38px;
+    -fx-alignment: CENTER;
+}
+
+/* ----------------------------------------------------------------------------
+ * 5. SEGMENTED TABS (FriendsView.fxml & Auth)
+ * ---------------------------------------------------------------------------- */
+.tab-bar-container {
+    -fx-background-color: #F1F5F9;
+    -fx-background-radius: 14px;
+    -fx-border-color: #E2E8F0;
+    -fx-border-radius: 14px;
+}
+
+.tab-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #475569;
+    -fx-font-size: 12px;
+    -fx-font-weight: 700;
+    -fx-padding: 8px 14px;
+    -fx-background-radius: 10px;
+    -fx-cursor: hand;
+}
+
+.tab-button:hover {
+    -fx-text-fill: #0F172A;
+}
+
+.tab-button-active {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #0EA5E9;
+    -fx-font-size: 12px;
+    -fx-font-weight: 800;
+    -fx-padding: 8px 14px;
+    -fx-background-radius: 10px;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.06), 4, 0, 0, 1);
+}
+
+/* ----------------------------------------------------------------------------
+ * 6. BUTTONS & INPUTS
+ * ---------------------------------------------------------------------------- */
+.btn-primary,
+#watchRevealButton {
+    -fx-background-color: #3EC1C5;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 12px;
+    -fx-font-weight: 800;
+    -fx-padding: 8px 16px;
+    -fx-background-radius: 10px;
+    -fx-cursor: hand;
+}
+
+.btn-primary:hover,
+#watchRevealButton:hover {
+    -fx-background-color: #31AEB2;
+}
+
+.btn-yellow {
+    -fx-background-color: #FFD24D;
+    -fx-text-fill: #1E293B;
+    -fx-font-size: 12px;
+    -fx-font-weight: 800;
+    -fx-padding: 8px 16px;
+    -fx-background-radius: 10px;
+    -fx-cursor: hand;
+}
+
+.btn-yellow:hover {
+    -fx-background-color: #F5C638;
+}
+
+.btn-outline,
+#removeItemButton {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #334155;
+    -fx-border-color: #CBD5E1;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+    -fx-font-size: 12px;
+    -fx-font-weight: 700;
+    -fx-padding: 8px 14px;
+    -fx-cursor: hand;
+}
+
+.btn-outline:hover {
+    -fx-background-color: #F8FAFC;
+    -fx-border-color: #94A3B8;
+}
+
+#removeItemButton:hover {
+    -fx-border-color: #F7B6D2;
+    -fx-text-fill: #E83C8C;
+    -fx-background-color: rgba(247, 182, 210, 0.18);
+}
+
+.text-field,
+.search-field,
+.combo-box {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #CBD5E1;
+    -fx-border-width: 1px;
+    -fx-border-radius: 12px;
+    -fx-background-radius: 12px;
+    -fx-padding: 9px 14px;
+    -fx-font-size: 12px;
+    -fx-text-fill: #1E293B;
+    -fx-prompt-text-fill: #94A3B8;
+}
+
+.text-field:focused,
+.search-field:focused,
+.combo-box:focused {
+    -fx-border-color: #3EC1C5;
+    -fx-effect: dropshadow(gaussian, rgba(62, 193, 197, 0.22), 4, 0, 0, 0);
+}
+
+/* ----------------------------------------------------------------------------
+ * 7. AUTHENTICATION SCREENS (Login & Register)
+ * ---------------------------------------------------------------------------- */
+.auth-root {
+    -fx-font-family: "Segoe UI", "Inter", "System", sans-serif;
+    -fx-font-size: 13px;
+    -fx-background-color: #FFFFFF;
+}
+
+/* Top Window Bar */
+.top-bar {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: transparent transparent #E2E8F0 transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.top-bar-title {
+    -fx-font-size: 13px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #0F172A;
+}
+
+.server-pill {
+    -fx-background-color: #E6F7F6;
+    -fx-border-color: #B6E5E2;
+    -fx-border-width: 1px;
+    -fx-background-radius: 999px;
+    -fx-border-radius: 999px;
+    -fx-padding: 5px 12px;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #0F6E6E;
+}
+
+.settings-icon-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #475569;
+    -fx-font-size: 16px;
+    -fx-padding: 4px 8px;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+}
+
+.settings-icon-button:hover {
+    -fx-background-color: #F1F5F9;
+    -fx-text-fill: #0F172A;
+}
+
+/* Left Hero Panel */
+.hero-panel {
+    -fx-background-color: linear-gradient(to bottom right, #DFF5F3 0%, #F4FAF8 52%, #FFF3CE 100%);
+    -fx-border-color: transparent #E2E8F0 transparent transparent;
+    -fx-border-width: 0 1px 0 0;
+}
+
+.hero-brand-subtitle {
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #334155;
+}
+
+.hero-headline-dark {
+    -fx-font-size: 32px;
+    -fx-font-weight: 800;
+    -fx-fill: #0F172A;
+}
+
+.hero-headline-accent {
+    -fx-font-size: 32px;
+    -fx-font-weight: 800;
+    -fx-fill: #0F6E6E;
+}
+
+.hero-description {
+    -fx-font-size: 13.5px;
+    -fx-text-fill: #475569;
+    -fx-line-spacing: 3px;
+}
+
+/* Feature Cards */
+.feature-card {
+    -fx-background-color: rgba(255, 255, 255, 0.85);
+    -fx-background-radius: 14px;
+    -fx-border-radius: 14px;
+    -fx-border-width: 1px;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.04), 8, 0, 0, 2);
+}
+
+.feature-card-teal {
+    -fx-border-color: #9EDBD7;
+}
+
+.feature-card-amber {
+    -fx-border-color: #F7D469;
+}
+
+.feature-icon-box {
+    -fx-min-width: 34px;
+    -fx-min-height: 34px;
+    -fx-max-width: 34px;
+    -fx-max-height: 34px;
+    -fx-background-radius: 10px;
+    -fx-alignment: CENTER;
+}
+
+.feature-icon-teal {
+    -fx-background-color: #E0F5F4;
+}
+
+.feature-icon-amber {
+    -fx-background-color: #FEF3C7;
+}
+
+.feature-icon-text-teal {
+    -fx-font-size: 14px;
+    -fx-text-fill: #0F6E6E;
+}
+
+.feature-icon-text-amber {
+    -fx-font-size: 14px;
+    -fx-text-fill: #B45309;
+}
+
+.feature-title {
+    -fx-font-size: 13.5px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #0F172A;
+}
+
+.feature-body {
+    -fx-font-size: 12px;
+    -fx-text-fill: #475569;
+}
+
+/* Right Form Panel */
+.form-panel {
+    -fx-background-color: #FFFFFF;
+}
+
+.tab-switcher {
+    -fx-background-color: #F1F5F9;
+    -fx-border-color: #E2E8F0;
+    -fx-border-width: 1px;
+    -fx-background-radius: 12px;
+    -fx-border-radius: 12px;
+    -fx-padding: 4px;
+}
+
+.server-ip-chip {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #CBD5E1;
+    -fx-border-width: 1px;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-padding: 6px 12px;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #334155;
+    -fx-cursor: hand;
+}
+
+.server-ip-chip:hover {
+    -fx-background-color: #F8FAFC;
+    -fx-border-color: #94A3B8;
+}
+
+.field-label {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #1E293B;
+}
+
+.auth-input {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #CBD5E1;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+    -fx-padding: 10px 14px;
+    -fx-font-size: 13px;
+    -fx-text-fill: #0F172A;
+    -fx-prompt-text-fill: #94A3B8;
+}
+
+.auth-input:focused {
+    -fx-border-color: #0F6E6E;
+    -fx-effect: dropshadow(gaussian, rgba(15, 110, 110, 0.18), 6, 0, 0, 0);
+}
+
+.password-field-input {
+    -fx-padding: 10px 40px 10px 14px;
+}
+
+.password-eye-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #94A3B8;
+    -fx-font-size: 14px;
+    -fx-padding: 4px 8px;
+    -fx-background-radius: 6px;
+    -fx-cursor: hand;
+}
+
+.password-eye-button:hover {
+    -fx-text-fill: #475569;
+    -fx-background-color: #F1F5F9;
+}
+
+.password-eye-button-active {
+    -fx-text-fill: #0F6E6E;
+}
+
+.primary-auth-button {
+    -fx-background-color: #0F6E6E;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 13.5px;
+    -fx-font-weight: 700;
+    -fx-padding: 12px 20px;
+    -fx-background-radius: 10px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(15, 110, 110, 0.25), 8, 0, 0, 3);
+}
+
+.primary-auth-button:hover {
+    -fx-background-color: #0B5858;
+}
+
+.primary-auth-button:pressed {
+    -fx-background-color: #094949;
+}
+
+.switch-prompt-text {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: #64748B;
+}
+
+.switch-prompt-link {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #0F6E6E;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-underline: false;
+    -fx-cursor: hand;
+}
+
+.switch-prompt-link:hover {
+    -fx-underline: true;
+    -fx-text-fill: #0B5858;
+}
+
+.error-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #DC2626;
+}
+
+/* ----------------------------------------------------------------------------
+ * 8. REGISTER SCREEN EXTRAS (DatePicker & Optional Hint)
+ * ---------------------------------------------------------------------------- */
+.auth-date-picker {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #CBD5E1;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+    -fx-padding: 2px 4px;
+}
+
+.auth-date-picker:focused,
+.auth-date-picker:showing {
+    -fx-border-color: #0F6E6E;
+    -fx-effect: dropshadow(gaussian, rgba(15, 110, 110, 0.18), 6, 0, 0, 0);
+}
+
+.auth-date-picker > .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 8px 10px;
+    -fx-font-size: 13px;
+    -fx-text-fill: #0F172A;
+    -fx-prompt-text-fill: #94A3B8;
+}
+
+.auth-date-picker > .arrow-button {
+    -fx-background-color: #F1F5F9;
+    -fx-background-radius: 7px;
+    -fx-padding: 6px 10px;
+    -fx-cursor: hand;
+}
+
+.auth-date-picker > .arrow-button:hover {
+    -fx-background-color: #E0F5F4;
+}
+
+.auth-date-picker > .arrow-button > .arrow {
+    -fx-background-color: #0F6E6E;
+}
+
+.optional-hint {
+    -fx-font-size: 11px;
+    -fx-font-weight: 500;
+    -fx-text-fill: #94A3B8;
+}
+
+/* ----------------------------------------------------------------------------
+ * 9. USER PROFILE PAGE (loaded inside main_layout contentPane)
+ * ---------------------------------------------------------------------------- */
+.profile-scroll {
+    -fx-background-color: #F4F7FA;
+    -fx-background: #F4F7FA;
+    -fx-border-color: transparent;
+}
+
+.profile-scroll > .viewport {
+    -fx-background-color: #F4F7FA;
+}
+
+.profile-page {
+    -fx-font-family: "Segoe UI", "Inter", "System", sans-serif;
+    -fx-background-color: #F4F7FA;
+}
+
+.profile-card {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E2E8F0;
+    -fx-border-width: 1px;
+    -fx-background-radius: 16px;
+    -fx-border-radius: 16px;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.04), 10, 0, 0, 2);
+}
+
+.profile-eyebrow {
+    -fx-font-size: 11px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #0F6E6E;
+}
+
+.profile-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #0F172A;
+}
+
+.profile-summary-box {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E2E8F0;
+    -fx-border-width: 1px;
+    -fx-background-radius: 14px;
+    -fx-border-radius: 14px;
+}
+
+.profile-avatar {
+    -fx-background-color: #0F6E6E;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 18px;
+    -fx-font-weight: 800;
+    -fx-background-radius: 14px;
+    -fx-min-width: 58px;
+    -fx-min-height: 58px;
+    -fx-max-width: 58px;
+    -fx-max-height: 58px;
+    -fx-alignment: CENTER;
+}
+
+.profile-display-name {
+    -fx-font-size: 16px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #0F172A;
+}
+
+.profile-subtitle {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: #64748B;
+}
+
+.profile-field-label {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #1E293B;
+}
+
+.profile-input {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #CBD5E1;
+    -fx-border-width: 1px;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-padding: 10px 14px;
+    -fx-font-size: 13px;
+    -fx-text-fill: #0F172A;
+    -fx-prompt-text-fill: #94A3B8;
+}
+
+.profile-input:focused {
+    -fx-border-color: #0F6E6E;
+    -fx-effect: dropshadow(gaussian, rgba(15, 110, 110, 0.16), 6, 0, 0, 0);
+}
+
+.profile-save-button {
+    -fx-background-color: #0F6E6E;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 13px;
+    -fx-font-weight: 700;
+    -fx-padding: 11px 22px;
+    -fx-background-radius: 10px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(15, 110, 110, 0.22), 6, 0, 0, 2);
+}
+
+.profile-save-button:hover {
+    -fx-background-color: #0B5858;
+}
+
+.profile-save-button:pressed {
+    -fx-background-color: #094949;
+}
+
+.profile-status-success {
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #0F6E6E;
+}
+
+.profile-status-error {
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #DC2626;
+}
+
+.profile-status-error {
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #DC2626;
+}
+
+/* ----------------------------------------------------------------------------
+ * 10. FRIENDS WISH LISTS VIEW (FriendsWishListsView.fxml / SCR-06)
+ * ---------------------------------------------------------------------------- */
+.friend-selector-combo {
+    -fx-background-color: #0F6E6E;
+    -fx-background-radius: 12px;
+    -fx-border-color: #0F6E6E;
+    -fx-border-radius: 12px;
+    -fx-padding: 4px 10px;
+}
+
+.friend-selector-combo > .list-cell {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 13px;
+    -fx-font-weight: 700;
+    -fx-background-color: transparent;
+}
+
+.friend-selector-combo .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.friend-selector-combo .arrow-button .arrow {
+    -fx-background-color: #FFFFFF;
+}
+
+.friend-selector-combo:hover {
+    -fx-background-color: #0B5858;
+    -fx-border-color: #0B5858;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 8px;
+    -fx-border-color: #CBD5E1;
+    -fx-border-radius: 8px;
+    -fx-padding: 4px;
+}
+
+.combo-box-popup .list-cell {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #1E293B;
+    -fx-font-size: 13px;
+    -fx-padding: 8px 12px;
+}
+
+.combo-box-popup .list-cell:filled:hover {
+    -fx-background-color: #E6F4F4;
+    -fx-text-fill: #0F6E6E;
+}
+
+.combo-box-popup .list-cell:filled:selected {
+    -fx-background-color: #0F6E6E;
+    -fx-text-fill: #FFFFFF;
+}
+
+.wish-thumb-box {
+    -fx-background-color: rgba(255, 210, 77, 0.25);
+    -fx-background-radius: 16px;
+    -fx-border-radius: 16px;
+}
+
+.wish-thumb-box-yellow {
+    -fx-background-color: rgba(255, 210, 77, 0.35);
+    -fx-background-radius: 16px;
+    -fx-border-radius: 16px;
+}
+
+.wish-thumb-emoji {
+    -fx-font-size: 26px;
+}
+
+.funding-box {
+    -fx-background-color: #FAFAFC;
+    -fx-border-color: #E2E8F0;
+    -fx-border-width: 1px;
+    -fx-background-radius: 14px;
+    -fx-border-radius: 14px;
+}
+
+.funding-funded-text {
+    -fx-font-size: 12px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #147B7F;
+}
+
+.funding-progress-teal .track {
+    -fx-background-color: #E2E8F0;
+    -fx-background-radius: 999px;
+}
+
+.funding-progress-teal .bar {
+    -fx-background-color: #3EC1C5;
+    -fx-background-radius: 999px;
+    -fx-padding: 0;
+}
+
+.funding-progress-yellow .track {
+    -fx-background-color: #E2E8F0;
+    -fx-background-radius: 999px;
+}
+
+.funding-progress-yellow .bar {
+    -fx-background-color: #FFD24D;
+    -fx-background-radius: 999px;
+    -fx-padding: 0;
+}
+
+.contributor-chip {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E2E8F0;
+    -fx-border-width: 1px;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-padding: 3px 9px;
+    -fx-font-size: 11px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #334155;
+}
+
+.btn-teal-solid {
+    -fx-background-color: #0F6E6E;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 13px;
+    -fx-font-weight: 700;
+    -fx-padding: 10px 16px;
+    -fx-background-radius: 12px;
+    -fx-cursor: hand;
+}
+
+.btn-teal-solid:hover {
+    -fx-background-color: #0B5858;
+}
+
+.btn-secret-chat {
+    -fx-background-color: rgba(247, 182, 210, 0.22);
+    -fx-text-fill: #B83272;
+    -fx-border-color: #F7B6D2;
+    -fx-border-width: 1px;
+    -fx-background-radius: 12px;
+    -fx-border-radius: 12px;
+    -fx-padding: 10px 16px;
+    -fx-font-size: 13px;
+    -fx-font-weight: 700;
+    -fx-cursor: hand;
+}
+
+.btn-secret-chat:hover {
+    -fx-background-color: rgba(247, 182, 210, 0.36);
+}
+
+.btn-secret-chat:disabled {
+    -fx-opacity: 0.45;
+    -fx-cursor: default;
+}
+
+/* ----------------------------------------------------------------------------
+ * 10. NOTIFICATIONS LIST VIEW
+ * ---------------------------------------------------------------------------- */
+.notifications-list {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.notifications-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 0 0 10px 0;
+}
+
+.notifications-list .list-cell:filled:selected,
+.notifications-list .list-cell:filled:selected:hover {
+    -fx-background-color: transparent;
+}
+
+#addedToWishListButton:disabled {
+    -fx-opacity: 1.0;
+    -fx-background-color: #E6F7F6;
+    -fx-border-color: #3EC1C5;
+    -fx-text-fill: #147B7F;
+    -fx-font-weight: 800;
+}
+
+/* My Wish List Header Card */
+.wishlist-header-card {
+    -fx-background-color: linear-gradient(to right, #FDF2F4 0%, #FFF7F0 55%, #FFF8E6 100%);
+    -fx-border-color: #F3DDE2;
+    -fx-border-width: 1px;
+    -fx-background-radius: 18px;
+    -fx-border-radius: 18px;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.04), 10, 0, 0, 2);
+}
+
+.wishlist-badge {
+    -fx-background-color: #FCE9B2;
+    -fx-text-fill: #3D2E05;
+    -fx-font-size: 11px;
+    -fx-font-weight: 800;
+    -fx-padding: 4px 12px;
+    -fx-background-radius: 999px;
+}
+
+.wishlist-header-title {
+    -fx-font-size: 28px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #1B1B2F;
+}
+
+/* Active & focused sidebar button (matches your screenshot) */
+.nav-button-active,
+.nav-button-active:focused {
+    -fx-background-color: #E6F6F5;
+    -fx-text-fill: #147B7F;
+    -fx-border-color: #9EDBD7;
+    -fx-border-width: 1px;
+    -fx-border-radius: 12px;
+    -fx-background-radius: 12px;
+    -fx-font-weight: 700;
+}
+
+/* ----------------------------------------------------------------------------
+ * 11. CHATS & SECRET GROUPS VIEW (chats.fxml / SCR-07 & SCR-08)
+ * ---------------------------------------------------------------------------- */
+.chat-shell {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E2E8F0;
+    -fx-border-width: 1px;
+    -fx-background-radius: 18px;
+    -fx-border-radius: 18px;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.04), 10, 0, 0, 2);
+}
+
+.chat-conversations-pane {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: transparent #E2E8F0 transparent transparent;
+    -fx-border-width: 0 1px 0 0;
+    -fx-background-radius: 18px 0 0 18px;
+}
+
+.chat-kicker {
+    -fx-font-size: 10px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #0F6E6E;
+}
+
+.chat-new-button {
+    -fx-background-color: rgba(62, 193, 197, 0.14);
+    -fx-text-fill: #147B7F;
+    -fx-border-color: rgba(62, 193, 197, 0.45);
+    -fx-border-width: 1px;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-padding: 5px 10px;
+    -fx-font-size: 11px;
+    -fx-font-weight: 800;
+    -fx-cursor: hand;
+}
+
+.chat-new-button:hover {
+    -fx-background-color: rgba(62, 193, 197, 0.24);
+}
+
+.chat-room-card {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E2E8F0;
+    -fx-border-width: 1px;
+    -fx-background-radius: 14px;
+    -fx-border-radius: 14px;
+    -fx-cursor: hand;
+}
+
+.chat-room-card:hover {
+    -fx-border-color: #3EC1C5;
+    -fx-background-color: #F8FAFC;
+}
+
+.chat-room-card-active {
+    -fx-background-color: rgba(62, 193, 197, 0.10);
+    -fx-border-color: #3EC1C5;
+    -fx-border-width: 1.5px;
+    -fx-background-radius: 14px;
+    -fx-border-radius: 14px;
+    -fx-cursor: hand;
+}
+
+.chat-badge-secret {
+    -fx-background-color: rgba(62, 193, 197, 0.16);
+    -fx-text-fill: #147B7F;
+    -fx-font-size: 11px;
+    -fx-font-weight: 800;
+    -fx-padding: 2px 9px;
+    -fx-background-radius: 999px;
+}
+
+.chat-badge-private {
+    -fx-background-color: rgba(255, 210, 77, 0.28);
+    -fx-text-fill: #8A5200;
+    -fx-font-size: 11px;
+    -fx-font-weight: 800;
+    -fx-padding: 2px 9px;
+    -fx-background-radius: 999px;
+}
+
+.chat-room-title {
+    -fx-font-size: 13.5px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #1E293B;
+}
+
+.chat-room-preview {
+    -fx-font-size: 12px;
+    -fx-text-fill: #64748B;
+}
+
+.chat-thread-pane {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 0 18px 18px 0;
+}
+
+.chat-thread-header {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: transparent transparent #E2E8F0 transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.chat-thread-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #0F172A;
+}
+
+.chat-thread-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: #64748B;
+}
+
+.chat-secret-banner {
+    -fx-background-color: #FFFDF2;
+    -fx-border-color: #FCD34D;
+    -fx-border-width: 1px;
+    -fx-background-radius: 12px;
+    -fx-border-radius: 12px;
+}
+
+.chat-secret-icon {
+    -fx-border-color: #B45309;
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 999px;
+    -fx-min-width: 20px;
+    -fx-min-height: 20px;
+    -fx-max-width: 20px;
+    -fx-max-height: 20px;
+    -fx-alignment: CENTER;
+    -fx-font-size: 11px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #B45309;
+}
+
+.chat-secret-banner-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: #92400E;
+    -fx-font-weight: 600;
+}
+
+.chat-messages-scroll {
+    -fx-background-color: #FFFFFF;
+    -fx-background: #FFFFFF;
+    -fx-border-color: transparent;
+}
+
+.chat-messages-scroll > .viewport {
+    -fx-background-color: #FFFFFF;
+}
+
+.chat-msg-meta {
+    -fx-font-size: 11px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #475569;
+}
+
+.chat-bubble-received {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #CBD5E1;
+    -fx-border-width: 1px;
+    -fx-background-radius: 4px 16px 16px 16px;
+    -fx-border-radius: 4px 16px 16px 16px;
+    -fx-padding: 11px 16px;
+    -fx-text-fill: #1E293B;
+    -fx-font-size: 13px;
+}
+
+.chat-bubble-sent {
+    -fx-background-color: #0F6E6E;
+    -fx-background-radius: 16px 4px 16px 16px;
+    -fx-padding: 11px 16px;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 13px;
+}
+
+.chat-composer-bar {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E2E8F0 transparent transparent transparent;
+    -fx-border-width: 1px 0 0 0;
+    -fx-background-radius: 0 0 18px 0;
+}
+
+.chat-input {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #CBD5E1;
+    -fx-border-width: 1px;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-padding: 10px 14px;
+    -fx-font-size: 13px;
+    -fx-text-fill: #0F172A;
+    -fx-prompt-text-fill: #94A3B8;
+}
+
+.chat-input:focused {
+    -fx-border-color: #0F6E6E;
+}
+
+.chat-send-btn {
+    -fx-background-color: #0F6E6E;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 13px;
+    -fx-font-weight: 700;
+    -fx-padding: 10px 20px;
+    -fx-background-radius: 10px;
+    -fx-cursor: hand;
+}
+
+.chat-send-btn:hover {
+    -fx-background-color: #0B5858;
+}
+
+.chat-send-btn:pressed {
+    -fx-background-color: #094949;
+}
+
+.gift-badge-preparing,
+.gift-badge-ready {
+    -fx-font-size: 11px;
+    -fx-font-weight: 800;
+    -fx-padding: 3px 10px;
+    -fx-background-radius: 999px;
+}
+
+.gift-badge-preparing {
+    -fx-background-color: #FFD24D;
+    -fx-text-fill: #1E293B;
+}
+
+.gift-badge-ready {
+    -fx-background-color: #22A06B;
+    -fx-text-fill: #FFFFFF;
+}
+
