@@ -80,8 +80,7 @@ public class FriendWishCardController {
             "Unlocks after more than 2 different contributors chip in (and you contribute).");
     private boolean secretChatTooltipInstalled = false;
 
-    private final ContributionService contributionService =
-            new ContributionService();
+    private final ContributionService contributionService = new ContributionService();
 
     private WishCardData wishCardData;
 
@@ -118,7 +117,8 @@ public class FriendWishCardController {
     }
 
     /**
-     * Set the data displayed by this card along with funding progress and contributor chips.
+     * Set the data displayed by this card along with funding progress and
+     * contributor chips.
      */
     public void setData(WishCardData wish, BigDecimal totalFunded, List<String> contributorLabels) {
         setData(wish, totalFunded, contributorLabels, false);
@@ -137,8 +137,7 @@ public class FriendWishCardController {
         this.wishCardData = wish;
 
         itemNameLabel.setText(
-                wish.getItemName() == null ? "" : wish.getItemName()
-        );
+                wish.getItemName() == null ? "" : wish.getItemName());
 
         BigDecimal targetPrice = wish.getPrice() == null ? BigDecimal.ZERO : wish.getPrice();
         BigDecimal funded = totalFunded == null ? BigDecimal.ZERO : totalFunded;
@@ -160,8 +159,7 @@ public class FriendWishCardController {
 
         if (fundedSummaryLabel != null) {
             fundedSummaryLabel.setText(
-                    String.format(Locale.US, "Funded: %s EGP (%d%%)", formatPrice(funded), percent)
-            );
+                    String.format(Locale.US, "Funded: %s EGP (%d%%)", formatPrice(funded), percent));
         }
 
         if (remainingLabel != null) {
@@ -182,20 +180,22 @@ public class FriendWishCardController {
                         ? "Fully Funded"
                         : status == null || status.isBlank()
                                 ? "Available"
-                                : status.replace('_', ' ')
-        );
+                                : status.replace('_', ' '));
 
         wishStatusLabel.getStyleClass().removeAll("badge-teal", "badge-yellow");
         primaryActionButton.getStyleClass().removeAll("btn-teal-solid", "btn-yellow");
 
         if (fullyFunded) {
             wishStatusLabel.getStyleClass().add("badge-yellow");
-            primaryActionButton.setText("Confirm Purchase & Upload Video");
+            primaryActionButton.setText("Gift Purchased");
             primaryActionButton.getStyleClass().add("btn-yellow");
+             primaryActionButton.setDisable(true);
         } else {
             wishStatusLabel.getStyleClass().add("badge-teal");
             primaryActionButton.setText("Contribute Money");
             primaryActionButton.getStyleClass().add("btn-teal-solid");
+            primaryActionButton.setDisable(false);
+
         }
 
         primaryActionButton.setGraphic(
@@ -203,16 +203,12 @@ public class FriendWishCardController {
                         fullyFunded
                                 ? "M12 2L15 8L22 9L17 14L18 21L12 18L6 21L7 14L2 9L9 8Z"
                                 : "M12 5V19M5 12H19",
-                        fullyFunded ? "#1E293B" : "#FFFFFF"
-                )
-        );
+                        fullyFunded ? "#1E293B" : "#FFFFFF"));
 
         secretChatButton.setGraphic(
                 createIcon(
                         "M21 11.5A8.5 8.5 0 0 1 12.5 20H12L5 22L7 16.5A8.5 8.5 0 1 1 21 11.5Z",
-                        "#B83272"
-                )
-        );
+                        "#B83272"));
 
         updateSecretChatState(secretChatUnlocked);
         showImage(wish.getImageData());
@@ -265,8 +261,7 @@ public class FriendWishCardController {
                             Locale.US,
                             "%d contributor%s",
                             contributorIds.size(),
-                            contributorIds.size() == 1 ? "" : "s"
-                    ));
+                            contributorIds.size() == 1 ? "" : "s"));
 
             boolean secretChatUnlocked = contributorIds.size() >= MIN_SECRET_CHAT_CONTRIBUTORS
                     && currentUserId > 0
@@ -281,8 +276,7 @@ public class FriendWishCardController {
                     "Could not load contributions",
                     error == null || error.getMessage() == null
                             ? "Could not load this wish's funding progress."
-                            : error.getMessage()
-            );
+                            : error.getMessage());
         });
 
         Thread thread = new Thread(task, "wish-contributions-" + wish.getWishId());
@@ -321,16 +315,12 @@ public class FriendWishCardController {
             return;
         }
 
-        if (fullyFunded) {
-            handleConfirmPurchase();
-            return;
-        }
+      
 
         if (currentUserId <= 0) {
             DialogUtils.showError(
                     "Contribution Error",
-                    "The current user ID has not been initialized."
-            );
+                    "The current user ID has not been initialized.");
             return;
         }
 
@@ -343,29 +333,46 @@ public class FriendWishCardController {
 
         dialog.setTitle("Contribute Money");
         dialog.setHeaderText(
-                "Contribute to " + wishCardData.getItemName()
-        );
+                "Contribute to " + wishCardData.getItemName());
         dialog.setContentText("Enter contribution amount (EGP):");
+        Label icon = new Label("♥");
+
+        icon.setStyle(
+                "-fx-background-color: #E5F6F6;" +
+                        "-fx-text-fill: #00A1A9;" +
+                        "-fx-font-size: 22px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-background-radius: 50%;" +
+                        "-fx-min-width: 42px;" +
+                        "-fx-min-height: 42px;" +
+                        "-fx-alignment: center;");
+
+        dialog.getDialogPane().setGraphic(icon);
+        // Apply custom CSS
+        DialogUtils.applyDialogStyle(dialog);
 
         dialog.showAndWait().ifPresent(input -> {
 
             BigDecimal amount;
 
+            // Validate number
             try {
                 amount = new BigDecimal(input.trim());
+
             } catch (NumberFormatException ex) {
+
                 DialogUtils.showError(
                         "Invalid Amount",
-                        "Please enter a valid number."
-                );
+                        "Please enter a valid number.");
                 return;
             }
 
+            // Validate positive amount
             if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+
                 DialogUtils.showError(
                         "Invalid Amount",
-                        "Contribution amount must be greater than zero."
-                );
+                        "Contribution amount must be greater than zero.");
                 return;
             }
 
@@ -380,8 +387,7 @@ public class FriendWishCardController {
                 amount,
                 LocalDateTime.now(),
                 currentUserId,
-                wishCardData.getWishId()
-        );
+                wishCardData.getWishId());
 
         primaryActionButton.setDisable(true);
 
@@ -405,9 +411,8 @@ public class FriendWishCardController {
                         "Contribution Successful",
                         response.getMessage() == null
                                 || response.getMessage().isBlank()
-                                ? "Your contribution was submitted successfully."
-                                : response.getMessage()
-                );
+                                        ? "Your contribution was submitted successfully."
+                                        : response.getMessage());
 
                 if (onContributionSuccess != null) {
                     onContributionSuccess.run();
@@ -419,8 +424,7 @@ public class FriendWishCardController {
                         "Contribution Failed",
                         response == null || response.getMessage() == null
                                 ? "The contribution could not be completed."
-                                : response.getMessage()
-                );
+                                : response.getMessage());
             }
         });
 
@@ -434,8 +438,7 @@ public class FriendWishCardController {
                     "Connection Error",
                     error == null || error.getMessage() == null
                             ? "Could not send the contribution. Please try again."
-                            : error.getMessage()
-            );
+                            : error.getMessage());
         });
 
         Thread thread = new Thread(task);
@@ -446,16 +449,14 @@ public class FriendWishCardController {
     private void handleConfirmPurchase() {
 
         boolean confirmed = DialogUtils.showConfirmation(
-                "Confirm Purchase",
-                "This wish is fully funded. Do you want to continue with the purchase confirmation?"
-        );
+                "Gift Purchase Confirmation",
+                "Are you sure you want to confirm that this gift has been purchased?");
 
-        if (confirmed) {
+      /*if (confirmed) {
             DialogUtils.showInfo(
                     "Purchase",
-                    "Purchase confirmation and video upload will be implemented here."
-            );
-        }
+                    "Purchase confirmation and video upload will be implemented here.");
+        } */  
     }
 
     @FXML
@@ -555,8 +556,7 @@ public class FriendWishCardController {
 
         try {
             Image image = new Image(
-                    new ByteArrayInputStream(imageData)
-            );
+                    new ByteArrayInputStream(imageData));
 
             if (image.isError()) {
                 setShown(wishImageView, false);
