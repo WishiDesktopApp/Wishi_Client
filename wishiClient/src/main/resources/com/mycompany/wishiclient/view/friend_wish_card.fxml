@@ -104,11 +104,13 @@
                 styleClass="btn-teal-solid"
                 text="Contribute Money"
                 HBox.hgrow="ALWAYS" />
-        <Button fx:id="secretChatButton"
-                onAction="#handleOpenSecretChat"
-                prefHeight="42.0"
-                styleClass="btn-secret-chat"
-                text="Secret Chat" />
+        <StackPane fx:id="secretChatWrapper">
+            <Button fx:id="secretChatButton"
+                    onAction="#handleOpenSecretChat"
+                    prefHeight="42.0"
+                    styleClass="btn-secret-chat"
+                    text="Secret Chat" />
+        </StackPane>
     </HBox>
 
 </VBox>
