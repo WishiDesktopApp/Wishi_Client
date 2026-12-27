@@ -2,6 +2,11 @@
 
 Desktop JavaFX client for **Wishi**, a collaborative gift-wishlist and real-time social messaging application. Users can manage personal wish lists, browse a shared product catalog, connect with friends, pool contributions toward gifts, chat privately or in secret gift-coordination groups, receive live notifications, and play gift-reveal videos.
 
+## Team Members
+- **Hesham Hatem Hassan**
+- **Mohamed Ahmed Mohamed Afefe**
+- **Buthaina Mahmoud Elbanna**
+
 ---
 
 ## Tech Stack & Dependencies
@@ -25,6 +30,7 @@ Wishi_Client/
         │   ├── module-info.java
         │   └── com/mycompany/wishiclient/
         │       ├── App.java                     # JavaFX entry point (1050x680 login scene, graceful socket close)
+        │       ├── Launcher.java                # Non-Application entry point for shaded JAR execution
         │       ├── controller/                  # FXML screen & card controllers
         │       ├── model/                       # Client DTOs & domain models
         │       ├── network/                     # TCP socket client, config, session & protocol actions
@@ -80,26 +86,44 @@ Wishi_Client/
 
 ---
 
-## Prerequisites & Running
+## How to Run the Project
 
-1. **Java JDK 11+** (tested with OpenJDK 21) and **Maven**.
-2. Start **`wishiServer`** (and its Apache Derby database) before logging in.
-3. Run from the `wishiClient` directory:
-
-```bash
-cd wishiClient
-mvn clean javafx:run
-```
-
-4. If the server is running on another machine on your LAN, click the **server IP button** on the Login screen and enter the IP and port (`5005`) shown in the `wishiServer` dashboard.
-
----
-
-## Linux Video Playback Note (`javafx-media` 21.0.9)
-
-- `javafx-media` `21.0.9` on Linux loads `libavcodec.so` / `libavformat.so` versions **`54`–`60`** (up to FFmpeg 6).
-- On distributions with newer system FFmpeg (such as Arch Linux with FFmpeg 8/9 providing `libavcodec.so.63`), install **`ffmpeg4.4`** side-by-side (`libavcodec.so.58`) so JavaFX `MediaPlayer` can play `gift_reveal.mp4`:
+### Prerequisites
+- **Java JDK / JRE 11+** (tested with OpenJDK 21)
+- **Maven** (only if building or running from source)
+- A running **`wishiServer`** instance (with Apache Derby initialized)
+- **Linux Video Playback (`javafx-media` 21.0.9):** JavaFX Media loads `libavcodec.so` / `libavformat.so` versions **`54`–`60`**. On distributions with newer system FFmpeg (such as Arch Linux with `libavcodec.so.63`), install **`ffmpeg4.4`** side-by-side so `gift_reveal.mp4` can play:
   ```bash
   sudo pacman -S ffmpeg4.4
   ```
-- **Flatpak IDE note:** If you launch the client from a sandboxed Flatpak IDE (such as `org.apache.netbeans`), the sandbox cannot see host `/usr/lib/libavcodec.so.58`. Run `mvn javafx:run` (or `java`) from your host terminal so JavaFX uses the host FFmpeg 4.4 libraries.
+  *(If you use a sandboxed Flatpak IDE such as `org.apache.netbeans`, it cannot see host `/usr/lib/libavcodec.so.58` — run from your host terminal instead.)*
+
+---
+
+### Option 1 — Run from a Release `.jar`
+1. Download the `.jar` matching your OS (e.g., `wishiClient_linux.jar` for Linux or `wishiClient_win.jar` for Windows).
+2. Make sure `wishiServer` is already running.
+3. Run:
+   ```bash
+   java -jar wishiClient_linux.jar
+   ```
+   *(On Windows, use `java -jar wishiClient_win.jar` or double-click the `.jar` if associated with Java.)*
+4. If the server is on another device on your LAN, click the **server IP button** on the Login screen and enter the `IP:5005` endpoint shown in the server dashboard.
+
+---
+
+### Option 2 — Build & Run from Source (Maven)
+1. Run directly with Maven:
+   ```bash
+   cd wishiClient
+   mvn clean javafx:run
+   ```
+2. Or package a standalone shaded `.jar` for your current OS (Linux or Windows):
+   ```bash
+   cd wishiClient
+   mvn clean package
+   ```
+   This outputs `wishiClient/target/wishiClient-1.0-SNAPSHOT.jar` (configured via `Launcher.java` and `maven-shade-plugin`), which can be launched with:
+   ```bash
+   java -jar target/wishiClient-1.0-SNAPSHOT.jar
+   ```
