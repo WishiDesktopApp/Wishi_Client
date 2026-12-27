@@ -8,12 +8,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<ScrollPane fitToWidth="true"
-            hbarPolicy="NEVER"
-            styleClass="content-scroll"
-            xmlns="http://javafx.com/javafx/17"
-            xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.mycompany.wishiclient.controller.FriendsWishListsController">
+<ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="content-scroll" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.wishiclient.controller.FriendsWishListsController">
     <content>
         <VBox spacing="20.0" styleClass="app-root">
             <padding>
@@ -26,21 +21,13 @@
                 </padding>
 
                 <VBox spacing="6.0" HBox.hgrow="ALWAYS">
-                    <Label styleClass="badge-teal" text="SCR-06 • Buyer Collaborative Gifting View" />
                     <Label fx:id="wishListTitleLabel" styleClass="page-title" text="Friend Wish Lists" />
-                    <Label fx:id="wishListDescriptionLabel"
-                           styleClass="friend-email"
-                           text="Select a friend to view their wishes." />
+                    <Label fx:id="wishListDescriptionLabel" styleClass="friend-email" text="Select a friend to view their wishes." />
                 </VBox>
 
                 <VBox alignment="CENTER_RIGHT" spacing="6.0">
                     <Label styleClass="friend-email" text="Viewing Friend:" />
-                    <ComboBox fx:id="friendSelectorComboBox"
-                              onAction="#handleFriendChanged"
-                              prefHeight="40.0"
-                              prefWidth="185.0"
-                              promptText="Select a friend"
-                              styleClass="friend-selector-combo" />
+                    <ComboBox fx:id="friendSelectorComboBox" onAction="#handleFriendChanged" prefHeight="40.0" prefWidth="185.0" promptText="Select a friend" styleClass="friend-selector-combo" />
                 </VBox>
             </HBox>
 

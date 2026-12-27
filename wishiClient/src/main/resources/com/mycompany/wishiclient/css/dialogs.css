@@ -1,0 +1,114 @@
+
+/* ========================================
+   WISHI - MODERN DIALOG THEME
+   ======================================== */
+
+/* Main Dialog */
+.dialog-pane {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 16px;
+    -fx-border-radius: 16px;
+    -fx-border-color: #E8EEF0;
+    -fx-border-width: 1px;
+    -fx-padding: 22px;
+    -fx-effect: dropshadow(gaussian, rgba(20, 50, 55, 0.12), 20, 0.1, 0, 5);
+}
+
+/* Header */
+.dialog-pane .header-panel {
+    -fx-background-color: #FFFFFF;
+    -fx-padding: 0 0 12px 0;
+}
+
+.dialog-pane .header-panel .label {
+    -fx-text-fill: #183B40;
+    -fx-font-family: "Arial";
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+}
+
+/* Content */
+.dialog-pane .content {
+    -fx-padding: 8px 0 14px 0;
+}
+
+.dialog-pane .content.label {
+    -fx-text-fill: #64777A;
+    -fx-font-size: 14px;
+    -fx-font-family: "Arial";
+    -fx-wrap-text: true;
+}
+
+/* Text Fields */
+.dialog-pane .text-field {
+    -fx-background-color: #F5F9F9;
+    -fx-text-fill: #183B40;
+    -fx-prompt-text-fill: #9AAEB0;
+    -fx-font-size: 13px;
+    -fx-padding: 11px 13px;
+    -fx-background-radius: 9px;
+    -fx-border-color: #DCE8E9;
+    -fx-border-radius: 9px;
+    -fx-border-width: 1px;
+}
+
+.dialog-pane .text-field:focused {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #00A1A9;
+    -fx-border-width: 1.5px;
+}
+
+/* ComboBox */
+.dialog-pane .combo-box {
+    -fx-background-color: #F5F9F9;
+    -fx-background-radius: 9px;
+    -fx-border-color: #DCE8E9;
+    -fx-border-radius: 9px;
+}
+
+.dialog-pane .combo-box:focused {
+    -fx-border-color: #00A1A9;
+}
+
+/* Buttons */
+.dialog-pane .button {
+    -fx-background-color: #00A1A9;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 10px 23px;
+    -fx-background-radius: 9px;
+    -fx-border-radius: 9px;
+    -fx-cursor: hand;
+    -fx-min-width: 90px;
+}
+
+.dialog-pane .button:hover {
+    -fx-background-color: #008B92;
+}
+
+.dialog-pane .button:pressed {
+    -fx-background-color: #00777D;
+}
+
+/* Cancel Button */
+.dialog-pane .button:cancel {
+    -fx-background-color: #F1F5F5;
+    -fx-text-fill: #52696C;
+    -fx-border-color: #E2EBEC;
+    -fx-border-width: 1px;
+}
+
+.dialog-pane .button:cancel:hover {
+    -fx-background-color: #E6EEEE;
+}
+
+/* Dialog Button Area */
+.dialog-pane .button-bar {
+    -fx-padding: 12px 0 0 0;
+}
+
+/* Focus Border */
+.dialog-pane:focused {
+    -fx-background-insets: 0;
+}

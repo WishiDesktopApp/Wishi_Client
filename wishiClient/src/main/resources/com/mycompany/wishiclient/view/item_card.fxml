@@ -8,6 +8,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.StackPane?>
 
 <!-- Layout of ONE wish card. All values come from the DB later. -->
 <VBox fx:id="wishCardRoot" prefWidth="340.0" spacing="8.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.wishiclient.controller.ItemCardController">
@@ -21,7 +22,9 @@
     </HBox>
 
     <!-- Item image -->
-    <ImageView fx:id="wishImageView" fitHeight="150.0" fitWidth="316.0" pickOnBounds="true" preserveRatio="true" />
+    <StackPane alignment="CENTER" minHeight="300.0" prefHeight="300.0">
+        <ImageView fx:id="wishImageView" fitHeight="300.0" fitWidth="316.0" pickOnBounds="true" preserveRatio="true" />
+    </StackPane>
 
     <!-- Category -->
     <HBox alignment="CENTER_LEFT">

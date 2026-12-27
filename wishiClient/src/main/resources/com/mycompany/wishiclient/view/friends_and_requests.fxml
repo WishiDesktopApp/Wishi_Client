@@ -11,7 +11,7 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox prefHeight="720.0" prefWidth="1000.0" spacing="20.0" styleClass="app-root" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.wishiclient.controller.FriendsController">
+<VBox prefHeight="720.0" prefWidth="1000.0" spacing="20.0" styleClass="app-root" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.wishiclient.controller.FriendsController">
 
     <padding>
         <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
@@ -23,7 +23,6 @@
         </padding>
 
         <VBox spacing="6.0" HBox.hgrow="ALWAYS">
-            <Label styleClass="badge-teal" text="SCR-05 • Social Graph &amp; Friendships (BR-01)" />
             <Label styleClass="page-title" text="Friends &amp; Connection Requests" />
         </VBox>
 

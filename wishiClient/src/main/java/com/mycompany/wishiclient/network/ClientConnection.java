@@ -1,6 +1,7 @@
 package com.mycompany.wishiclient.network;
 
 import com.mycompany.wishiclient.model.ChatMessageData;
+import com.mycompany.wishiclient.model.Notification;
 import jakarta.json.bind.Jsonb;
 import jakarta.json.bind.JsonbBuilder;
 import jakarta.json.bind.JsonbConfig;
@@ -48,8 +49,14 @@ public final class ClientConnection {
     private static volatile Consumer<Response> friendRequestListener;
     private static volatile Consumer<Response> friendAcceptedListener;
     private static volatile Consumer<Response> friendRemovedListener;
+    private static volatile Consumer<Notification> notificationListener;
+    private static volatile Runnable connectionLostListener;
 
     private ClientConnection() {
+    }
+
+    public static void setConnectionLostListener(Runnable listener) {
+        connectionLostListener = listener;
     }
 
     public static void setChatMessageListener(Consumer<ChatMessageData> listener) {
@@ -69,6 +76,10 @@ public final class ClientConnection {
     public static void setFriendRemovedListener(
             Consumer<Response> listener) {
         friendRemovedListener = listener;
+    }
+    
+    public static void setNotificationListener(Consumer<Notification> listener) {
+        notificationListener = listener;
     }
 
     public static void connect() throws IOException {
@@ -173,13 +184,13 @@ public final class ClientConnection {
                         System.err.println("Failed to parse server response: " + ex.getMessage());
                     }
                 }
-                if (socket == targetSocket) {
-                    failAllPending(new IOException("Server closed the connection."));
-                }
+                handleUnexpectedDisconnect(
+                        targetSocket,
+                        new IOException("Server closed the connection."));
             } catch (IOException ex) {
-                if (socket == targetSocket) {
-                    failAllPending(new IOException("Connection to server lost.", ex));
-                }
+                handleUnexpectedDisconnect(
+                        targetSocket,
+                        new IOException("Connection to server lost.", ex));
             } finally {
                 try {
                     targetIn.close();
@@ -189,6 +200,36 @@ public final class ClientConnection {
         }, "client-socket-reader");
         readerThread.setDaemon(true);
         readerThread.start();
+    }
+
+    private static void handleUnexpectedDisconnect(Socket targetSocket, IOException cause) {
+        boolean shouldNotify = false;
+        synchronized (WRITE_LOCK) {
+            if (socket == targetSocket) {
+                connectedEndpoint = null;
+                socket = null;
+                in = null;
+                PrintWriter writerToClose = out;
+                out = null;
+                try {
+                    if (targetSocket != null && !targetSocket.isClosed()) {
+                        targetSocket.close();
+                    }
+                } catch (IOException ignored) {
+                }
+                if (writerToClose != null) {
+                    writerToClose.close();
+                }
+                failAllPending(cause);
+                shouldNotify = true;
+            }
+        }
+        if (shouldNotify) {
+            Runnable listener = connectionLostListener;
+            if (listener != null) {
+                listener.run();
+            }
+        }
     }
 
     private static void dispatchServerResponse(Response response) {
@@ -238,6 +279,17 @@ public final class ClientConnection {
 
             if (listener != null) {
                 listener.accept(response);
+            }
+            return;
+        }
+        
+        // Handle incoming notification push.
+        if (Actions.NEW_NOTIFICATION.equals(respAction)) {
+            Notification notification = fromJson(response.getData(), Notification.class);
+            Consumer<Notification> listener = notificationListener;
+
+            if (notification != null && listener != null) {
+                listener.accept(notification);
             }
             return;
         }

@@ -5,6 +5,7 @@ public class Actions {
     public static final String GET_MY_WISH = "GET_MY_WISH";
     public static final String LOGIN = "LOGIN";
     public static final String REGISTER = "REGISTER";
+    public static final String UPDATE_PROFILE = "UPDATE_PROFILE";
     public static final String GET_RANDOM_WISH = "GET_RANDOM_WISH";
     public static final String GET_CATALOG = "GET_CATALOG";
     public static final String SEND_FRIEND_REQUEST = "SEND_FRIEND_REQUEST";
@@ -34,6 +35,12 @@ public class Actions {
     public static final String FRIEND_REQUEST_RECEIVED = "FRIEND_REQUEST_RECEIVED";
     public static final String FRIEND_REQUEST_ACCEPTED = "FRIEND_REQUEST_ACCEPTED";
     public static final String FRIEND_REMOVED = "FRIEND_REMOVED";
+    
+    public static final String GET_NOTIFICATIONS = "GET_NOTIFICATIONS";
+    public static final String GET_UNREAD_NOTIFICATION_COUNT = "GET_UNREAD_NOTIFICATION_COUNT";
+    public static final String MARK_NOTIFICATION_READ = "MARK_NOTIFICATION_READ";
+    public static final String MARK_ALL_NOTIFICATIONS_READ = "MARK_ALL_NOTIFICATIONS_READ";
+    public static final String NEW_NOTIFICATION = "NEW_NOTIFICATION";
 
     private Actions() {
     }

@@ -25,7 +25,6 @@
 
                 <!-- Heading -->
                 <VBox spacing="4.0">
-                    <Label styleClass="profile-eyebrow" text="SCR-11 • ACCOUNT SETTINGS (FR-CL-03)" />
                     <Label styleClass="profile-title" text="User Profile" />
                 </VBox>
 

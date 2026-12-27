@@ -3,6 +3,7 @@ package com.mycompany.wishiclient.controller;
 import com.mycompany.wishiclient.App;
 import com.mycompany.wishiclient.model.GiftState;
 import com.mycompany.wishiclient.model.WishCardData;
+import com.mycompany.wishiclient.utils.DialogUtils;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.function.Consumer;
@@ -44,16 +45,16 @@ public class ItemCardController {
     private Label giftedByLabel;
     @FXML
     private Button watchRevealButton;
-     @FXML
+    @FXML
     private Label giftStatusLabel;
-    
+
     private static final String PREPARING_STYLE = "gift-badge-preparing";
     private static final String READY_STYLE = "gift-badge-ready";
 
     private WishCardData wish;
     private Consumer<WishCardData> onRemove;
-    
-    public void setData(WishCardData wish , Consumer<WishCardData> onRemove) {
+
+    public void setData(WishCardData wish, Consumer<WishCardData> onRemove) {
         this.wish = wish;
         this.onRemove = onRemove;
         categoryLabel.setText(wish.getCategoryName());
@@ -89,7 +90,7 @@ public class ItemCardController {
         node.setVisible(shown);
         node.setManaged(shown);
     }
-    
+
     @FXML
     private void handleRemoveItem() {
         onRemove.accept(wish);
@@ -97,9 +98,13 @@ public class ItemCardController {
 
     @FXML
     private void handleWatchReveal() {
-        // TODO
+        try {
+            GiftVideoController.show(wishCardRoot.getScene().getWindow());
+        } catch (IOException ex) {
+            DialogUtils.showError("Gift Video", "Could not open the gift video: " + ex.getMessage());
+        }
     }
-    
+
     private void showGiftState(GiftState state) {
         boolean ready = state == GiftState.READY;
 
