@@ -14,7 +14,6 @@ public class Notification {
     private int notificationId;
     private String type;
     private String message;
-    private String videoUrl;
     private boolean isRead;
     private LocalDateTime createdAt;
     private int userId;
@@ -23,11 +22,10 @@ public class Notification {
     public Notification() {
     }
 
-    public Notification(int notificationId, String type, String message, String videoUrl, boolean isRead, LocalDateTime createdAt, int userId, Integer wishId) {
+    public Notification(int notificationId, String type, String message, boolean isRead, LocalDateTime createdAt, int userId, Integer wishId) {
         this.notificationId = notificationId;
         this.type = type;
         this.message = message;
-        this.videoUrl = videoUrl;
         this.isRead = isRead;
         this.createdAt = createdAt;
         this.userId = userId;
@@ -58,13 +56,7 @@ public class Notification {
         this.message = message;
     }
 
-    public String getVideoUrl() {
-        return videoUrl;
-    }
-
-    public void setVideoUrl(String videoUrl) {
-        this.videoUrl = videoUrl;
-    }
+   
 
     public boolean isIsRead() {
         return isRead;
