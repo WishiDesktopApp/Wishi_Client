@@ -7,6 +7,7 @@ package com.mycompany.wishiclient.controller;
 import java.io.IOException;
 import java.net.URL;
 import javafx.animation.PauseTransition;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -31,8 +32,10 @@ public class GiftVideoController {
     private static final String VIEW = "/com/mycompany/wishiclient/view/gift_video.fxml";
     private static final String VIDEO = "/com/mycompany/wishiclient/video/gift_reveal.mp4";
 
-    private static final int MAX_ATTEMPTS = 3;
-    private static final Duration RETRY_DELAY = Duration.millis(300);
+    private static final int MAX_ATTEMPTS = 5;
+    private static final Duration RETRY_DELAY = Duration.millis(500);
+
+    private static MediaPlayer workingPlayer;
 
     @FXML
     private MediaView mediaView;
@@ -44,14 +47,25 @@ public class GiftVideoController {
     private MediaPlayer player;
 
     private PauseTransition retry;
-    
+
     private int attempts;
+
+    private int failedAttempts;
+
+    private boolean closed;
 
     @FXML
     private void handleReplay(ActionEvent event) {
 
-        player.seek(Duration.ZERO);
-        player.play();
+        if (player != null) {
+            player.seek(Duration.ZERO);
+            player.play();
+        }
+        attempts = 0;
+        failedAttempts = 0;
+        replayButton.setText("Replay");
+        play();
+
     }
 
     public static void show(Window owner) throws IOException {
@@ -72,29 +86,67 @@ public class GiftVideoController {
     private void play() {
         URL video = getClass().getResource(VIDEO);
         if (video == null) {
-            showError("The gift video is missing from the application.");
+            showMessage("The gift video is missing from the application.");
             return;
         }
 
-        open(video.toExternalForm());
-    }
-
-    private void open(String source) {
-        attempts++;
-        try {
-            player = new MediaPlayer(new Media(source));
-            player.setOnError(() -> retryOrFail(source, player.getError().getMessage()));
-            mediaView.setMediaPlayer(player);
-            player.play();
-        } catch (MediaException ex) {
-            retryOrFail(source, ex.getMessage());
+        errorLabel.setVisible(false);
+        if (workingPlayer != null) {
+            reuse(video.toExternalForm());
+        } else {
+            replayButton.setDisable(true);
+            open(video.toExternalForm());
         }
     }
 
-    private void retryOrFail(String source, String reason) {
+    private void reuse(String source) {
+        player = workingPlayer;
+        player.setOnError(() -> Platform.runLater(() -> {
+            // The kept player broke, so start again with a new one
+            dispose();
+            open(source);
+        }));
+        mediaView.setMediaPlayer(player);
+        replayButton.setDisable(false);
+        player.seek(Duration.ZERO);
+        player.play();
+    }
+
+    private void open(String source) {
+        if (closed) {
+            return;
+        }
+        int attempt = ++attempts;
+        try {
+            Media media = new Media(source);
+            MediaPlayer newPlayer = new MediaPlayer(media);
+            player = newPlayer;
+
+            media.setOnError(() -> Platform.runLater(() -> retryOrFallBack(source, attempt)));
+            newPlayer.setOnError(() -> Platform.runLater(() -> retryOrFallBack(source, attempt)));
+            newPlayer.setOnReady(() -> {
+                if (!closed && player == newPlayer) {
+                    workingPlayer = newPlayer;
+                    replayButton.setDisable(false);
+                    newPlayer.play();
+                }
+            });
+            mediaView.setMediaPlayer(newPlayer);
+        } catch (MediaException ex) {
+            retryOrFallBack(source, attempt);
+        }
+    }
+
+    private void retryOrFallBack(String source, int attempt) {
+        // One failure can be reported twice, by the media and by the player
+        if (closed || attempt <= failedAttempts) {
+            return;
+        }
+        failedAttempts = attempt;
         dispose();
-        if (attempts >= MAX_ATTEMPTS) {
-            showError("Could not play the video: " + reason);
+
+        if (attempt >= MAX_ATTEMPTS) {
+            offerRetry();
             return;
         }
         retry = new PauseTransition(RETRY_DELAY);
@@ -102,22 +154,40 @@ public class GiftVideoController {
         retry.play();
     }
 
-    private void showError(String message) {
+    private void offerRetry() {
+        showMessage("The video did not start. Press Try Again.");
+        replayButton.setText("Try Again");
+        replayButton.setDisable(false);
+    }
+
+    private void showMessage(String message) {
         errorLabel.setText(message);
         errorLabel.setVisible(true);
         replayButton.setDisable(true);
     }
 
     private void close() {
+        closed = true;
         if (retry != null) {
             retry.stop();
         }
-        dispose();
+        mediaView.setMediaPlayer(null);
+        if (player != null) {
+            // The working player is only stopped, so it can be used next time
+            if (player == workingPlayer) {
+                player.stop();
+            } else {
+                dispose();
+            }
+        }
     }
 
-    // Stops the sound and frees the video
     private void dispose() {
+        mediaView.setMediaPlayer(null);
         if (player != null) {
+            if (player == workingPlayer) {
+                workingPlayer = null;
+            }
             player.dispose();
             player = null;
         }
