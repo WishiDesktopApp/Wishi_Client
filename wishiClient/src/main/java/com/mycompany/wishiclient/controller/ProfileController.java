@@ -1,9 +1,14 @@
 package com.mycompany.wishiclient.controller;
 
 import com.mycompany.wishiclient.model.User;
+import com.mycompany.wishiclient.network.Actions;
+import com.mycompany.wishiclient.network.ClientConnection;
+import com.mycompany.wishiclient.network.Response;
 import com.mycompany.wishiclient.network.Session;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -57,10 +62,61 @@ public class ProfileController {
             showStatus("Display name cannot be empty.", false);
             return;
         }
+        if (name.length() > 100) {
+            showStatus("Display name must be at most 100 characters.", false);
+            return;
+        }
+        if (birthDate != null && birthDate.isAfter(LocalDate.now())) {
+            showStatus("Birth date cannot be in the future.", false);
+            return;
+        }
+        if (!Session.isLoggedIn()) {
+            showStatus("Please log in again before updating your profile.", false);
+            return;
+        }
 
-        // TODO: send update profile request (name, birthDate) to server
-        updateSummary(name, birthDate);
-        showStatus("Profile changes updated locally (server sync not connected yet).", true);
+        User payload = new User();
+        payload.setName(name);
+        payload.setBirthDate(birthDate);
+
+        saveProfileButton.setDisable(true);
+        statusLabel.setVisible(false);
+        statusLabel.setManaged(false);
+
+        Thread thread = new Thread(() -> {
+            try {
+                Response response = ClientConnection.sendRequest(Actions.UPDATE_PROFILE, payload);
+                Platform.runLater(() -> {
+                    saveProfileButton.setDisable(false);
+                    if (response != null && response.isSuccess()) {
+                        User updatedUser = ClientConnection.fromJson(response.getData(), User.class);
+                        if (updatedUser != null) {
+                            Session.setCurrentUser(updatedUser);
+                            setUserData(updatedUser.getName(), updatedUser.getBirthDate());
+                            MainController.refreshCurrentUserSummary();
+                        } else {
+                            updateSummary(name, birthDate);
+                        }
+                        String msg = response.getMessage() != null && !response.getMessage().isBlank()
+                                ? response.getMessage()
+                                : "Profile updated successfully.";
+                        showStatus(msg, true);
+                    } else {
+                        String msg = response != null && response.getMessage() != null && !response.getMessage().isBlank()
+                                ? response.getMessage()
+                                : "Could not update profile.";
+                        showStatus(msg, false);
+                    }
+                });
+            } catch (IOException ex) {
+                Platform.runLater(() -> {
+                    saveProfileButton.setDisable(false);
+                    showStatus("Could not reach server: " + ex.getMessage(), false);
+                });
+            }
+        }, "update-profile-thread");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     private void updateSummary(String name, LocalDate birthDate) {

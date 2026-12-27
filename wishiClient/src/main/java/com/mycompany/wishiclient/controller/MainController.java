@@ -113,24 +113,7 @@ public class MainController implements Initializable {
                 navNotificationsButton,
                 navMyProfileButton);
 
-        User currentUser = Session.getCurrentUser();
-
-        if (currentUser != null
-                && currentUser.getName() != null
-                && !currentUser.getName().isBlank()) {
-
-            String name = currentUser.getName().trim();
-
-            userNameLabel.setText(name);
-
-            userInitialsLabel.setText(
-                    ProfileController.buildInitials(name));
-
-            userEmailLabel.setText(
-                    currentUser.getBirthDate() != null
-                    ? currentUser.getBirthDate().toString()
-                    : "Active member");
-        }
+        refreshUserSidebarCard(Session.getCurrentUser());
 
         showPage("my_wish_list", navMyWishListButton);
 
@@ -154,6 +137,25 @@ public class MainController implements Initializable {
         refreshUnreadChatsCountAsync();
         refreshFriendRequestsBadgeAsync();
         refreshNotificationsBadgeAsync();
+    }
+
+    public static void refreshCurrentUserSummary() {
+        if (instance != null) {
+            instance.refreshUserSidebarCard(Session.getCurrentUser());
+        }
+    }
+
+    private void refreshUserSidebarCard(User currentUser) {
+        if (currentUser == null || currentUser.getName() == null || currentUser.getName().isBlank()) {
+            return;
+        }
+        String name = currentUser.getName().trim();
+        userNameLabel.setText(name);
+        userInitialsLabel.setText(ProfileController.buildInitials(name));
+        userEmailLabel.setText(
+                currentUser.getBirthDate() != null
+                        ? currentUser.getBirthDate().toString()
+                        : "Active member");
     }
 
     private void bindResponsiveLogo(
