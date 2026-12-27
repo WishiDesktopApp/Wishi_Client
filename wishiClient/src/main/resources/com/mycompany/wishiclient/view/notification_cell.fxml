@@ -34,12 +34,7 @@
     <StackPane fx:id="notificationActionPane" alignment="CENTER_RIGHT">
 
         <!-- 1) A gift was received: open the gift video -->
-        <Button fx:id="openGiftVideoButton" managed="false" onAction="#handleOpenGiftVideo" styleClass="btn-primary" text="Open &amp; Play Gift Video" visible="false" />
-
-        <!-- 2) A friend's wish is fully funded: go to the confirm purchase screen -->
-        <Button fx:id="goToConfirmPurchaseButton" managed="false" onAction="#handleGoToConfirmPurchase" styleClass="btn-yellow" text="Go to Confirm Purchase" visible="false" />
-
-        
+        <Button fx:id="openGiftVideoButton" minWidth="-Infinity" managed="false" onAction="#handleOpenGiftVideo" styleClass="btn-primary" text="Open &amp; Play Gift Video" visible="false" />
 
     </StackPane>
 </HBox>

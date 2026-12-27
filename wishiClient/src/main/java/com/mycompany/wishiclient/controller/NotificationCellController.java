@@ -5,6 +5,8 @@
 package com.mycompany.wishiclient.controller;
 
 import com.mycompany.wishiclient.model.Notification;
+import com.mycompany.wishiclient.utils.DialogUtils;
+import java.io.IOException;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.regex.Pattern;
@@ -23,10 +25,10 @@ import javafx.scene.text.TextFlow;
  * @author mohme
  */
 public class NotificationCellController {
-    
-    private static final DateTimeFormatter TIME_FORMAT =
-            DateTimeFormatter.ofPattern("MMM d, yyyy • HH:mm", Locale.ENGLISH);
-    
+
+    private static final DateTimeFormatter TIME_FORMAT
+            = DateTimeFormatter.ofPattern("MMM d, yyyy • HH:mm", Locale.ENGLISH);
+
     private static final String BOLD_MARKER = "**";
 
     @FXML
@@ -46,22 +48,19 @@ public class NotificationCellController {
     private StackPane notificationActionPane;
     @FXML
     private Button openGiftVideoButton;
-    @FXML
-    private Button goToConfirmPurchaseButton;
+
     @FXML
     private TextFlow notificationMessageFlow;
-    
-    
-    
-    @FXML
+
     private void initialize() {
-        
+
         notificationIconView.setVisible(false);
         notificationIconView.setManaged(false);
     }
-    
+
     public void setData(Notification notification) {
         showType(notification.getType());
+        showGiftVideoButton(isGiftCompleted(notification.getType()));
         showMessage(notification.getMessage());
         notificationTimeLabel.setText(notification.getCreatedAt() != null
                 ? notification.getCreatedAt().format(TIME_FORMAT)
@@ -74,15 +73,14 @@ public class NotificationCellController {
 
     @FXML
     private void handleOpenGiftVideo(ActionEvent event) {
+
+        try {
+            GiftVideoController.show(notificationRoot.getScene().getWindow());
+        } catch (IOException ex) {
+            DialogUtils.showError("Gift Video", "Could not open the gift video: " + ex.getMessage());
+        }
     }
 
-    @FXML
-    private void handleGoToConfirmPurchase(ActionEvent event) {
-    }
-
-    
-    
-    
     private void showType(String type) {
         switch (type != null ? type : "") {
             case "WISH_COMPLETED":
@@ -98,12 +96,12 @@ public class NotificationCellController {
                 setHeading("Notification", "Info");
         }
     }
-    
+
     private void setHeading(String title, String badge) {
         notificationTitleLabel.setText(title);
         notificationTypeLabel.setText(badge);
     }
-    
+
     private void showMessage(String message) {
         String[] parts = (message != null ? message : "").split(Pattern.quote(BOLD_MARKER), -1);
 
@@ -115,5 +113,13 @@ public class NotificationCellController {
             notificationMessageFlow.getChildren().add(text);
         }
     }
-    
+
+    private boolean isGiftCompleted(String type) {
+        return "WISH_COMPLETED".equals(type);
+    }
+
+    private void showGiftVideoButton(boolean shown) {
+        openGiftVideoButton.setVisible(shown);
+        openGiftVideoButton.setManaged(shown);
+    }
 }
